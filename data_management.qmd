@@ -14,6 +14,7 @@ library(tidyverse)
 library(readxl)
 library(googlesheets4)
 library(usdata)
+library(ggpubr)
 ```
 
 ```{r}
@@ -21,8 +22,7 @@ library(usdata)
 incarceration <- read_csv(here::here("data/incarceration_trends_county.csv"))
 hud_census_2019 <- read_csv(here::here("data/COUNTY_2019_2010census.csv"))
 ca_econ_regions <- read_sheet("https://docs.google.com/spreadsheets/d/1lPrXvyP0_r4c1CKzU3Hv2SdJr7KCyjIv3zkJGLXBvNA/edit?usp=sharing")
-county_complete <- usdata::county_complete |>
-  mutate(fips = as.numeric(fips))
+county_complete <- usdata::county_complete
 ```
 
 NOTE FOR DR D: "incarceration" has 128507 observations (rows), but after filtering for observations only in California and in the year 2019, there are only 58 observations (counties) and 164 variables (columns). Similarly, with "county_complete", there are originally 3142 observations. Filtering by state == "California" and selecting pop_2019 yields a 58x1 tibble of California county populations in 2019. "ca_econ_regions" by construction has only one row per county, so there are 58 rows. 
@@ -39,3 +39,39 @@ glimpse(ca_econ_regions)
 glimpse(county_complete)
 ```
 
+```{r}
+#| label: wrangle
+
+incarceration_managed <- incarceration |>
+  filter(year == 2019, state_abbr == "CA") |>
+  select(county_name, total_jail_pop_rate, urbanicity)
+
+hud_managed <- hud_census_2019 |>
+  select(Name, `Subsidized units available`, `% Occupied`) |>
+  slice(-53) |> # removes "Missing, California"
+  rename(
+    county_name  = Name,
+    total_units  = `Subsidized units available`,
+    pct_occupied = `% Occupied`
+  )
+
+county_complete_managed <- county_complete |>
+  filter(state == "California") |>
+  select(name, pop_2019) |>
+  rename(county_name = name)
+```
+
+After setting $-1$ to NA, decided to remove "Average months on waiting list"
+because there were only two observations with no NA. 
+Worth noting that total_jail_pop_rate is per 100k people.
+
+```{r}
+#| label: joining
+
+afford <- incarceration_managed |>
+  left_join(hud_managed) |>
+  left_join(county_complete_managed) |>
+  left_join(ca_econ_regions)
+
+glimpse(afford)
+```

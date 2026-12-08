@@ -33,6 +33,34 @@ the per-capita (one-hundred thousand) average jail population rate.
 
 # Data Source
 
+I collected my data from the Vera Incarceration and Inequality Public Data dataset (Vera Institute of Justice [Vera], 2025), the U.S. Department of Housing and Urban Development (HUD) Office of Policy Development and Research 2025 picture of subsidized households (Office of Policy Development and Research [HUD], 2026), and the county_complete dataset from the usdata R package (Çetinkaya-Rundel et al., 2024). Additionally, I created a Google Sheets document (*Econ regions*), using the economic regions classified by California's Jobs First website (State of California, 2026).
+
+All of the datasets, other than *Econ regions*, are publicly available for download. For reproducibility, I used `write.csv` to store *Econ regions* in this repository as `ca_econ_regions`. The other datasets are `incarceration`, `hud_census_2019`, and `county_complete`, respectively.
+
+Vera sourced the `incarceration` data from Vera’s existing Incarceration Trends project. HUD collected data from agencies and landlords, which they then summarized. Data on the number of units available and units occupied are from HUD's own administrative records. `county_complete` is compiled from various federal agencies' data, including the US Census, the American Community Survey, and data distributed by the Bureau of Labor Statistics.
+
+In the `incarceration` dataset, each row represents a county in a given year, indicated by the `year` column, and includes all counties in the United States. The `hud_census_2019` dataset was downloaded with a filter on the year 2019 and the state California, so each row is exactly one county in California in 2019. Each row in `county_complete` is a county in the United States, and non-county-identifying variables (not `fips`, `state`, `name`) are identified by their year. `ca_econ_regions` was created so that each row was a county in California.
+
+## References
+
+Çetinkaya-Rundel, M., Diez, D., Dorazio, L. (2024). usdata: Data on the States and Counties of the United States. R package version 0.3.1.
+
+- **Links:**
+  - <https://openintrostat.github.io/usdata/>
+  - <https://github.com/OpenIntroStat/usdata>
+
+Office of Policy Development and Research. (2026). Picture of subsidized households: 2025 [Data set]. U.S. Department of Housing and Urban Development.
+
+- **Link:** <https://www.huduser.gov/portal/datasets/assthsg.html>.
+
+State of California. (2026, June 17). Regions. Jobs First. 
+
+- **Link:** <https://jobsfirst.ca.gov/regions/>
+
+Vera Institute of Justice (2025). Incarceration and Inequality Public Data [Data set]. 
+
+- **Link:** <https://github.com/vera-institute/incarceration-inequality-public>.
+
 # Data Preparation
 
 # Analysis Methods

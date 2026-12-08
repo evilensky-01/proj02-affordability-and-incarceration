@@ -1,0 +1,55 @@
+---
+title: "Report: Affordability and Incarceration in California"
+author: "Elazar Vilensky Summerfeld"
+date: today
+format: pdf
+execute:
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: packages
+#| echo: false
+library(tidyverse)
+library(readxl)
+library(googlesheets4)
+library(usdata)
+library(tidymodels)
+library(ggpubr)
+library(gtsummary)
+```
+
+# Introduction
+
+In theory, social welfare programs help mitigate crime and poverty. 
+Assessing affordable housing's affect on incarcerated population levels 
+could potentially indicate an economic insurance against the costs surrounding 
+jailing, court fees, regular imprisonment costs, and damages from crime. 
+I expect to find that areas with more affordable housing will have lower 
+incarceration rates. In particular, I will be investigating the county-level 
+relationship between the availability of project-based Section 8 housing and
+the per-capita (one-hundred thousand) average jail population rate.
+
+# Data Source
+
+# Data Preparation
+
+# Analysis Methods
+
+# Results
+
+# Conclusion
+
+# Recommendations
+
+# Limitations
+
+# Ethics and Privacy
+
+# AI Disclosure
+
+As per my initial disclosure, I have not used LLMs in the creation of this project.
+I have used AI in the past to debug code, but I felt that it would be best to 
+work by hand (and use R and Quarto forums and the help tab in R) to get a better
+grasp of what I was trying to accomplish.

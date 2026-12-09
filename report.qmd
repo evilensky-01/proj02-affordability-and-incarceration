@@ -2,15 +2,21 @@
 title: "Report: Affordability and Incarceration in California"
 author: "Elazar Vilensky Summerfeld"
 date: today
-format: pdf
+format:
+  html:
+    toc: false
+  pdf:
+    toc: false
+    keep-tex: true
 execute:
   warning: false
   message: false
+  error: false
+  echo: false 
 ---
 
 ```{r}
 #| label: packages
-#| echo: false
 library(tidyverse)
 library(readxl)
 library(googlesheets4)
@@ -62,6 +68,8 @@ Vera Institute of Justice (2025). Incarceration and Inequality Public Data [Data
 - **Link:** <https://github.com/vera-institute/incarceration-inequality-public>.
 
 # Data Preparation
+
+[Data Management](data_management.html)
 
 # Analysis Methods
 

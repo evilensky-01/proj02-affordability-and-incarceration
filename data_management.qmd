@@ -50,41 +50,40 @@ glimpse(county_complete)
 #| label: data-management
 
 incarceration_managed <- incarceration |>
-  filter(year == 2019, state_abbr == "CA") |> # <2>
-  select(county_name, total_jail_pop_rate, urbanicity) # <3>
+  filter(year == 2019, state_abbr == "CA") |> # <1>
+  select(county_name, total_jail_pop_rate, urbanicity) # <2>
 
 hud_managed <- hud_census_2019 |>
-  select(Name, `Subsidized units available`, `% Occupied`) |> # <4>
-  slice(-53) |> # <5>
-  rename( # <6>
-    county_name  = Name, # <6>
-    total_units  = `Subsidized units available`, # <6>
-    pct_occupied = `% Occupied` # <6>
-    ) # <6> 
+  select(Name, `Subsidized units available`, `% Occupied`) |> # <3>
+  slice(-53) |> # <4>
+  rename( # <5>
+    county_name  = Name, # <5>
+    total_units  = `Subsidized units available`, # <5>
+    pct_occupied = `% Occupied` # <5>
+    ) # <5> 
 
 county_complete_managed <- county_complete |>
-  filter(state == "California") |> # <7>
-  select(name, pop_2019) |> # <8>
-  rename(county_name = name) # <9>
+  filter(state == "California") |> # <6>
+  select(name, pop_2019) |> # <7>
+  rename(county_name = name) # <8>
 
 afford <- incarceration_managed |>
-  left_join(hud_managed) |> # <10>
-  left_join(county_complete_managed) |> # <10>
-  left_join(ca_econ_regions) # <10>
+  left_join(hud_managed) |> # <9>
+  left_join(county_complete_managed) |> # <9>
+  left_join(ca_econ_regions) # <9>
 
 glimpse(afford)
 ```
 
-1. The `ca_econ_regions` dataset was read in initially through `read_sheet()`. After that, I used `write.csv()` to add it to the repository, which is why it shows here with `read_csv()`.
-2. Filtered `incarceration` to only include counties in California in 2019.
-3. In `incarceration_managed`, chose variables `county_name`, `total_jail_pop_rate`, and `urbanicity`. `total_jail_pop_rate` is the average jail population per 100,000 people in the county.
-4. In `hud_managed`, chose variables `Name`, `Subsidized units available`, and `% Occupied`.
-5. Removed a row which had the county name "Missing California".
-6. Renamed selected variables for easier syntax using `rename()`. `county_name = Name` was necessary for simpler joining.
-7. In `county_complete_managed`, filtered by `state == "California"`.
-8. Selected `name` and `pop_2019` to get county names and 2019 populations.
-9. Renamed `name` to `county_name` for easier joining.
-10. Left-joined each data frame by `county_name` because each dataset contained the variable.
+1. Filtered `incarceration` to only include counties in California in 2019.
+2. In `incarceration_managed`, chose variables `county_name`, `total_jail_pop_rate`, and `urbanicity`. `total_jail_pop_rate` is the average jail population per 100,000 people in the county.
+3. In `hud_managed`, chose variables `Name`, `Subsidized units available`, and `% Occupied`.
+4. Removed a row which had the county name "Missing California".
+5. Renamed selected variables for easier syntax using `rename()`. `county_name = Name` was necessary for simpler joining.
+6. In `county_complete_managed`, filtered by `state == "California"`.
+7. Selected `name` and `pop_2019` to get county names and 2019 populations.
+8. Renamed `name` to `county_name` for easier joining.
+9. Left-joined each data frame by `county_name` because each dataset contained the variable.
 
 After setting $-1$ to NA, decided to remove "Average months on waiting list"
 because there were only two observations with no NA. 

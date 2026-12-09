@@ -145,6 +145,8 @@ These plots are evidence of needing Step 11 in the wrangling process. Los Angele
 afford_na <- afford[!complete.cases(afford),]
 
 afford_na
+
+afford_na$county_name
 ```
 
 Notably important missing information is Alpine and Sierra county missing the `total_jail_pop_rate`, and Trinity, Del Norte, Nevada, Alpine, Sierra, and Mono counties missing `total_units`.

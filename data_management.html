@@ -639,7 +639,10 @@ $ white_not_hispanic_2019                        &lt;dbl&gt; 74.6, 83.1, 45.8, 7
 <span id="annotated-cell-6-28"><a href="#annotated-cell-6-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">total_unit_rate     =</span> total_units <span class="sc">/</span> pop_2019 <span class="sc">*</span> <span class="dv">100</span></span>
 <span id="annotated-cell-6-29"><a href="#annotated-cell-6-29" aria-hidden="true" tabindex="-1"></a>    )</span>
 <span id="annotated-cell-6-30"><a href="#annotated-cell-6-30" aria-hidden="true" tabindex="-1"></a></span>
-<span id="annotated-cell-6-31"><a href="#annotated-cell-6-31" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(afford)</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="12" onclick="event.preventDefault();" href="">12</a><span id="annotated-cell-6-31" class="code-annotation-target"><a href="#annotated-cell-6-31" aria-hidden="true" tabindex="-1"></a>afford[<span class="dv">13</span>, <span class="dv">8</span>] <span class="ot">&lt;-</span> <span class="st">"Bay Area"</span></span>
+<span id="annotated-cell-6-32"><a href="#annotated-cell-6-32" aria-hidden="true" tabindex="-1"></a>afford[<span class="dv">41</span>, <span class="dv">8</span>] <span class="ot">&lt;-</span> <span class="st">"North State"</span></span>
+<span id="annotated-cell-6-33"><a href="#annotated-cell-6-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-6-34"><a href="#annotated-cell-6-34" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(afford)</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-annotation">
 <dl class="code-annotation-container-grid">
 <dt data-target-cell="annotated-cell-6" data-target-annotation="1">1</dt>
@@ -685,6 +688,10 @@ $ white_not_hispanic_2019                        &lt;dbl&gt; 74.6, 83.1, 45.8, 7
 <dt data-target-cell="annotated-cell-6" data-target-annotation="11">11</dt>
 <dd>
 <span data-code-cell="annotated-cell-6" data-code-lines="26,27,28,29" data-code-annotation="11">Added in <code>available_unit_rate</code> and <code>total_unit_rate</code> after joining because of Los Angeles county as an outlier in both population and total and available units. It needed <code>total_units</code>, which was derived in <code>hud_managed</code>, and <code>units_available</code>, and <code>pop_2019</code> from <code>county_complete</code>. Multiplied by 100 to show as a percent, not a decimal.</span>
+</dd>
+<dt data-target-cell="annotated-cell-6" data-target-annotation="12">12</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="31,32" data-code-annotation="12">There was an error in joining that removed the <code>econ_region</code> from San Francisco County and Tehema County. These lines impute the missing values.</span>
 </dd>
 </dl>
 </div>

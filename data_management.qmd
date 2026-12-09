@@ -79,6 +79,9 @@ afford <- incarceration_managed |>
     total_unit_rate     = total_units / pop_2019 * 100 # <11>
     ) # <11>
 
+afford[13, 8] <- "Bay Area" # <12>
+afford[41, 8] <- "North State" # <12>
+
 glimpse(afford)
 ```
 
@@ -93,6 +96,7 @@ glimpse(afford)
 9. Renamed `name` to `county_name` for easier joining.
 10. Left-joined each data frame by `county_name` because each dataset contained the variable.
 11. Added in `available_unit_rate` and `total_unit_rate` after joining because of Los Angeles county as an outlier in both population and total and available units. It needed `total_units`, which was derived in `hud_managed`, and `units_available`, and `pop_2019` from `county_complete`. Multiplied by 100 to show as a percent, not a decimal.
+12. There was an error in joining that removed the `econ_region` from San Francisco County and Tehema County. These lines impute the missing values.
 
 After setting $-1$ to NA, decided to remove "Average months on waiting list"
 because there were only two observations with no NA. 

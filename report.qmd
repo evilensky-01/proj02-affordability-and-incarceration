@@ -16,7 +16,8 @@ execute:
 ---
 
 ```{r}
-#| label: packages
+#| label: packages-and-data
+#| echo: false
 library(tidyverse)
 library(readxl)
 library(googlesheets4)
@@ -24,6 +25,41 @@ library(usdata)
 library(tidymodels)
 library(ggpubr)
 library(gtsummary)
+
+incarceration <- read_csv(here::here("data/incarceration_trends_county.csv"))
+hud_census_2019 <- read_csv(here::here("data/COUNTY_2019_2010census.csv"))
+ca_econ_regions <- read_csv(here::here("data/ca_econ_regions.csv"))
+county_complete <- usdata::county_complete
+
+incarceration_managed <- incarceration |>
+  filter(year == 2019, state_abbr == "CA") |>
+  select(county_name, total_jail_pop_rate, urbanicity)
+
+hud_managed <- hud_census_2019 |>
+  select(Name, `Subsidized units available`, `% Occupied`) |>
+  slice(-53) |>
+  rename(
+    county_name      = Name,
+    units_available  = `Subsidized units available`,
+    pct_occupied     = `% Occupied`
+    ) |>
+  mutate(
+    total_units = floor(100 / pct_occupied * units_available)
+    )
+
+county_complete_managed <- county_complete |>
+  filter(state == "California") |>
+  select(name, pop_2019) |>
+  rename(county_name = name)
+
+afford <- incarceration_managed |>
+  left_join(hud_managed) |>
+  left_join(county_complete_managed) |>
+  left_join(ca_econ_regions) |>
+  mutate(
+    available_unit_rate = units_available / pop_2019 * 100,
+    total_unit_rate     = total_units / pop_2019 * 100
+    )
 ```
 
 # Introduction
@@ -69,6 +105,8 @@ Vera Institute of Justice (2025). Incarceration and Inequality Public Data [Data
 
 # Data Preparation
 
+`incarceration` has `{r} nrow(incarceration)` observations and  `{r} ncol(incarceration)` variables, and `incarceration_managed` has `{r} nrow(incarceration_managed)` observations and `{r} ncol(incarceration_managed)` variables. `hud_census_2019` has `{r} nrow(hud_census_2019)` observations and  `{r} ncol(hud_census_2019)` variables, and `hud_managed` has `{r} nrow(hud_managed)` observations and `{r} ncol(hud_managed)` variables. `county_complete` has `{r} nrow(county_complete)` observations and  `{r} ncol(county_complete)` variables, and `county_complete_managed` has `{r} nrow(county_complete_managed)` observations and `{r} ncol(county_complete_managed)` variables. `ca_econ_regions` has `{r} nrow(ca_econ_regions)` observations and  `{r} ncol(ca_econ_regions)` variables. The final dataset for analysis, `afford`, has `{r} nrow(afford)` observations and  `{r} ncol(afford)` variables.
+
 `incarceration` was filtered to the year 2019 with counties only from California with `filter(year == 2019, state_abbr == "CA")`, and the variables `county_name` (join), `total_jail_pop_rate` (outcome), and `urbanicity` (predictor) were selected.
 
 `hud_census_2019` had row 53 removed because it's county name was "Missing, California". From this, the variables `Name`, `Subsidized units available`, and `% Occupied` were selected and renamed using `rename()` to `county_name`, `units_available`, and `pct_occupied`, respectively. After, I used `mutate()` and `floor()` to create `total_units` with `units_available` and `pct_occupied`, following this equation:
@@ -82,7 +120,7 @@ $$
 
 `ca_econ_regions` was constructed to only have two variables: `county_name` and `econ_region`.
 
-With every dataset containing the variable `county_name`, every managed dataset was joined with `incarceration_managed` by using the `left_join()` function. This joined dataset is called `afford`. Additionally, after observing `pop_2019`, `total_units`, and `units_available` in scatterplots, Los Angeles County was an outlier for all three.
+With every dataset containing the variable `county_name`, every managed dataset was joined with `incarceration_managed` by using the `left_join()` function. This joined dataset is called `afford`. Additionally, after observing `pop_2019`, `total_units`, and `units_available` in scatterplots (made with `ggplot()`, `geom_point()`, and `geom_text()` for labeling the points), I identified Los Angeles County as an outlier for all three.
 
 To account for this, `mutate()` was used to create `total_unit_rate` and `available_unit_rate` using these formulas:
 
@@ -93,7 +131,7 @@ $$
 
 The specific steps and code can be seen here: [Data Management](data_management.html).
 
-Missing data will be taken care of in the visualization and modeling processes automatically, and NAs were already coded as NAs, so no changes needed to be made for missing data.
+Missing data will be taken care of in the visualization and modeling processes automatically, and NAs were already coded as NAs, so no changes needed to be made for missing data. The counties with relevant NA values are: San Francisco County, Trinity County, Del Norte County, Nevada County, Tehama County, Alpine County, Sierra County, and Mono County, bringing `afford`'s number of observations down to 50. It is worth noting that, if `econ_region` is not important in the model, San Francisco County and Tehema County will be included. In this case, the number of observations would be 52.
 
 # Analysis Methods
 

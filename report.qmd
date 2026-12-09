@@ -60,6 +60,9 @@ afford <- incarceration_managed |>
     available_unit_rate = units_available / pop_2019 * 100,
     total_unit_rate     = total_units / pop_2019 * 100
     )
+
+afford[13, 8] <- "Bay Area"
+afford[41, 8] <- "North State"
 ```
 
 # Introduction
@@ -131,7 +134,7 @@ $$
 
 The specific steps and code can be seen here: [Data Management](data_management.html).
 
-Missing data will be taken care of in the visualization and modeling processes automatically, and NAs were already coded as NAs, so no changes needed to be made for missing data. The counties with relevant NA values are: San Francisco County, Trinity County, Del Norte County, Nevada County, Tehama County, Alpine County, Sierra County, and Mono County, bringing `afford`'s number of observations down to 50. It is worth noting that, if `econ_region` is not important in the model, San Francisco County and Tehema County will be included. In this case, the number of observations would be 52.
+Missing data will be taken care of in the visualization and modeling processes automatically, and NAs were already coded as NAs, so no changes needed to be made for missing data. The counties with relevant NA values are: San Francisco County, Trinity County, Del Norte County, Nevada County, Tehama County, Alpine County, Sierra County, and Mono County, bringing `afford`'s number of observations down to 50. I noticed an error in the column `econ_region`: San Francisco County and Tehema County were missing their regions, so I manually imputed them. This brings up the number of observations to 52, as those two counties were only missing `econ_region`.
 
 # Analysis Methods
 

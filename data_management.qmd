@@ -58,19 +58,22 @@ hud_managed <- hud_census_2019 |>
   slice(-53) |> # <4>
   rename( # <5>
     county_name  = Name, # <5>
-    total_units  = `Subsidized units available`, # <5>
+    units_available  = `Subsidized units available`, # <5>
     pct_occupied = `% Occupied` # <5>
-    ) # <5> 
+    ) |> # <5>
+  mutate(
+    total_units = floor(100 / pct_occupied * units_available) # <6>
+    )
 
 county_complete_managed <- county_complete |>
-  filter(state == "California") |> # <6>
-  select(name, pop_2019) |> # <7>
-  rename(county_name = name) # <8>
+  filter(state == "California") |> # <7>
+  select(name, pop_2019) |> # <8>
+  rename(county_name = name) # <9>
 
 afford <- incarceration_managed |>
-  left_join(hud_managed) |> # <9>
-  left_join(county_complete_managed) |> # <9>
-  left_join(ca_econ_regions) # <9>
+  left_join(hud_managed) |> # <10>
+  left_join(county_complete_managed) |> # <10>
+  left_join(ca_econ_regions) # <10>
 
 glimpse(afford)
 ```
@@ -80,11 +83,20 @@ glimpse(afford)
 3. In `hud_managed`, chose variables `Name`, `Subsidized units available`, and `% Occupied`.
 4. Removed a row which had the county name "Missing California".
 5. Renamed selected variables for easier syntax using `rename()`. `county_name = Name` was necessary for simpler joining.
-6. In `county_complete_managed`, filtered by `state == "California"`.
-7. Selected `name` and `pop_2019` to get county names and 2019 populations.
-8. Renamed `name` to `county_name` for easier joining.
-9. Left-joined each data frame by `county_name` because each dataset contained the variable.
+6. Created `total_units` with `pct_occupied` as a proxy variable, using `floor()` to round down the number total units, since it must be discrete.
+7. In `county_complete_managed`, filtered by `state == "California"`.
+8. Selected `name` and `pop_2019` to get county names and 2019 populations.
+9. Renamed `name` to `county_name` for easier joining.
+10. Left-joined each data frame by `county_name` because each dataset contained the variable.
 
 After setting $-1$ to NA, decided to remove "Average months on waiting list"
 because there were only two observations with no NA. 
 Worth noting that total_jail_pop_rate is per 100k people.
+
+```{r}
+afford_na <- afford[!complete.cases(afford),]
+
+afford_na
+```
+
+Notably important missing information is Alpine and Sierra county missing the `total_jail_pop_rate`, and Trinity, Del Norte, Nevada, Alpine, Sierra, and Mono counties missing `total_units`.

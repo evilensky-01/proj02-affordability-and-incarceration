@@ -618,21 +618,24 @@ $ white_not_hispanic_2019                        &lt;dbl&gt; 74.6, 83.1, 45.8, 7
 <a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="4" onclick="event.preventDefault();" href="">4</a><span id="annotated-cell-6-7" class="code-annotation-target"><a href="#annotated-cell-6-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice</span>(<span class="sc">-</span><span class="dv">53</span>) <span class="sc">|&gt;</span></span>
 <a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="5" onclick="event.preventDefault();" href="">5</a><span id="annotated-cell-6-8" class="code-annotation-target"><a href="#annotated-cell-6-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(</span>
 <span id="annotated-cell-6-9"><a href="#annotated-cell-6-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">county_name  =</span> Name,</span>
-<span id="annotated-cell-6-10"><a href="#annotated-cell-6-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">total_units  =</span> <span class="st">`</span><span class="at">Subsidized units available</span><span class="st">`</span>,</span>
+<span id="annotated-cell-6-10"><a href="#annotated-cell-6-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">units_available  =</span> <span class="st">`</span><span class="at">Subsidized units available</span><span class="st">`</span>,</span>
 <span id="annotated-cell-6-11"><a href="#annotated-cell-6-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">pct_occupied =</span> <span class="st">`</span><span class="at">% Occupied</span><span class="st">`</span></span>
-<span id="annotated-cell-6-12"><a href="#annotated-cell-6-12" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="annotated-cell-6-13"><a href="#annotated-cell-6-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="annotated-cell-6-14"><a href="#annotated-cell-6-14" aria-hidden="true" tabindex="-1"></a>county_complete_managed <span class="ot">&lt;-</span> county_complete <span class="sc">|&gt;</span></span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="6" onclick="event.preventDefault();" href="">6</a><span id="annotated-cell-6-15" class="code-annotation-target"><a href="#annotated-cell-6-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(state <span class="sc">==</span> <span class="st">"California"</span>) <span class="sc">|&gt;</span></span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="7" onclick="event.preventDefault();" href="">7</a><span id="annotated-cell-6-16" class="code-annotation-target"><a href="#annotated-cell-6-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(name, pop_2019) <span class="sc">|&gt;</span></span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="8" onclick="event.preventDefault();" href="">8</a><span id="annotated-cell-6-17" class="code-annotation-target"><a href="#annotated-cell-6-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">county_name =</span> name)</span>
-<span id="annotated-cell-6-18"><a href="#annotated-cell-6-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="annotated-cell-6-19"><a href="#annotated-cell-6-19" aria-hidden="true" tabindex="-1"></a>afford <span class="ot">&lt;-</span> incarceration_managed <span class="sc">|&gt;</span></span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="9" onclick="event.preventDefault();" href="">9</a><span id="annotated-cell-6-20" class="code-annotation-target"><a href="#annotated-cell-6-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(hud_managed) <span class="sc">|&gt;</span></span>
-<span id="annotated-cell-6-21"><a href="#annotated-cell-6-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(county_complete_managed) <span class="sc">|&gt;</span></span>
-<span id="annotated-cell-6-22"><a href="#annotated-cell-6-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(ca_econ_regions)</span>
-<span id="annotated-cell-6-23"><a href="#annotated-cell-6-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="annotated-cell-6-24"><a href="#annotated-cell-6-24" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(afford)</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="annotated-cell-6-12"><a href="#annotated-cell-6-12" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">|&gt;</span></span>
+<span id="annotated-cell-6-13"><a href="#annotated-cell-6-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="6" onclick="event.preventDefault();" href="">6</a><span id="annotated-cell-6-14" class="code-annotation-target"><a href="#annotated-cell-6-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">total_units =</span> <span class="fu">floor</span>(<span class="dv">100</span> <span class="sc">/</span> pct_occupied <span class="sc">*</span> units_available)</span>
+<span id="annotated-cell-6-15"><a href="#annotated-cell-6-15" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="annotated-cell-6-16"><a href="#annotated-cell-6-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-6-17"><a href="#annotated-cell-6-17" aria-hidden="true" tabindex="-1"></a>county_complete_managed <span class="ot">&lt;-</span> county_complete <span class="sc">|&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="7" onclick="event.preventDefault();" href="">7</a><span id="annotated-cell-6-18" class="code-annotation-target"><a href="#annotated-cell-6-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(state <span class="sc">==</span> <span class="st">"California"</span>) <span class="sc">|&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="8" onclick="event.preventDefault();" href="">8</a><span id="annotated-cell-6-19" class="code-annotation-target"><a href="#annotated-cell-6-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(name, pop_2019) <span class="sc">|&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="9" onclick="event.preventDefault();" href="">9</a><span id="annotated-cell-6-20" class="code-annotation-target"><a href="#annotated-cell-6-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">county_name =</span> name)</span>
+<span id="annotated-cell-6-21"><a href="#annotated-cell-6-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-6-22"><a href="#annotated-cell-6-22" aria-hidden="true" tabindex="-1"></a>afford <span class="ot">&lt;-</span> incarceration_managed <span class="sc">|&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="10" onclick="event.preventDefault();" href="">10</a><span id="annotated-cell-6-23" class="code-annotation-target"><a href="#annotated-cell-6-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(hud_managed) <span class="sc">|&gt;</span></span>
+<span id="annotated-cell-6-24"><a href="#annotated-cell-6-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(county_complete_managed) <span class="sc">|&gt;</span></span>
+<span id="annotated-cell-6-25"><a href="#annotated-cell-6-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(ca_econ_regions)</span>
+<span id="annotated-cell-6-26"><a href="#annotated-cell-6-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-6-27"><a href="#annotated-cell-6-27" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(afford)</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-annotation">
 <dl class="code-annotation-container-grid">
 <dt data-target-cell="annotated-cell-6" data-target-annotation="1">1</dt>
@@ -657,35 +660,60 @@ $ white_not_hispanic_2019                        &lt;dbl&gt; 74.6, 83.1, 45.8, 7
 </dd>
 <dt data-target-cell="annotated-cell-6" data-target-annotation="6">6</dt>
 <dd>
-<span data-code-cell="annotated-cell-6" data-code-lines="15" data-code-annotation="6">In <code>county_complete_managed</code>, filtered by <code>state == "California"</code>.</span>
+<span data-code-cell="annotated-cell-6" data-code-lines="14" data-code-annotation="6">Created <code>total_units</code> with <code>pct_occupied</code> as a proxy variable, using <code>floor()</code> to round down the number total units, since it must be discrete.</span>
 </dd>
 <dt data-target-cell="annotated-cell-6" data-target-annotation="7">7</dt>
 <dd>
-<span data-code-cell="annotated-cell-6" data-code-lines="16" data-code-annotation="7">Selected <code>name</code> and <code>pop_2019</code> to get county names and 2019 populations.</span>
+<span data-code-cell="annotated-cell-6" data-code-lines="18" data-code-annotation="7">In <code>county_complete_managed</code>, filtered by <code>state == "California"</code>.</span>
 </dd>
 <dt data-target-cell="annotated-cell-6" data-target-annotation="8">8</dt>
 <dd>
-<span data-code-cell="annotated-cell-6" data-code-lines="17" data-code-annotation="8">Renamed <code>name</code> to <code>county_name</code> for easier joining.</span>
+<span data-code-cell="annotated-cell-6" data-code-lines="19" data-code-annotation="8">Selected <code>name</code> and <code>pop_2019</code> to get county names and 2019 populations.</span>
 </dd>
 <dt data-target-cell="annotated-cell-6" data-target-annotation="9">9</dt>
 <dd>
-<span data-code-cell="annotated-cell-6" data-code-lines="20,21,22" data-code-annotation="9">Left-joined each data frame by <code>county_name</code> because each dataset contained the variable.</span>
+<span data-code-cell="annotated-cell-6" data-code-lines="20" data-code-annotation="9">Renamed <code>name</code> to <code>county_name</code> for easier joining.</span>
+</dd>
+<dt data-target-cell="annotated-cell-6" data-target-annotation="10">10</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="23,24,25" data-code-annotation="10">Left-joined each data frame by <code>county_name</code> because each dataset contained the variable.</span>
 </dd>
 </dl>
 </div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 58
-Columns: 7
+Columns: 8
 $ county_name         &lt;chr&gt; "Humboldt County", "Colusa County", "El Dorado Cou…
 $ total_jail_pop_rate &lt;dbl&gt; 440.56, 508.60, 326.04, 284.54, 304.93, 351.71, 57…
 $ urbanicity          &lt;chr&gt; "rural", "rural", "suburban", "small/mid", "small/…
-$ total_units         &lt;dbl&gt; 489, 73, 313, 372, 913, 4614, 307, 601, 101, 1490,…
+$ units_available     &lt;dbl&gt; 489, 73, 313, 372, 913, 4614, 307, 601, 101, 1490,…
 $ pct_occupied        &lt;dbl&gt; 92, 96, 96, 88, 83, 94, 95, 92, 94, 95, 98, 91, 95…
+$ total_units         &lt;dbl&gt; 531, 76, 326, 422, 1100, 4908, 323, 653, 107, 1568…
 $ pop_2019            &lt;dbl&gt; 135940, 21454, 188563, 139623, 433410, 1524553, 15…
 $ econ_region         &lt;chr&gt; "Redwood", "Capital", "Capital", "Bay Area", "Cent…</code></pre>
 </div>
 </div>
 <p>After setting <span class="math inline">\(-1\)</span> to NA, decided to remove “Average months on waiting list” because there were only two observations with no NA. Worth noting that total_jail_pop_rate is per 100k people.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>afford_na <span class="ot">&lt;-</span> afford[<span class="sc">!</span><span class="fu">complete.cases</span>(afford),]</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>afford_na</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 8 × 8
+  county_name        total_jail_pop_rate urbanicity units_available pct_occupied
+  &lt;chr&gt;                            &lt;dbl&gt; &lt;chr&gt;                &lt;dbl&gt;        &lt;dbl&gt;
+1 San Francisco Cou…                196. urban                 7934           95
+2 Trinity County                    508. rural                   NA           NA
+3 Del Norte County                  599. rural                   NA           NA
+4 Nevada County                     333. rural                   NA           NA
+5 Tehama County                     448. rural                  260           94
+6 Alpine County                      NA  rural                   NA           NA
+7 Sierra County                      NA  rural                   NA           NA
+8 Mono County                       328. rural                   NA           NA
+# ℹ 3 more variables: total_units &lt;dbl&gt;, pop_2019 &lt;dbl&gt;, econ_region &lt;chr&gt;</code></pre>
+</div>
+</div>
+<p>Notably important missing information is Alpine and Sierra county missing the <code>total_jail_pop_rate</code>, and Trinity, Del Norte, Nevada, Alpine, Sierra, and Mono counties missing <code>total_units</code>.</p>
 </section>
 
 </main>

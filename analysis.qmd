@@ -1,0 +1,102 @@
+---
+title: "Analysis"
+author: "Elazar Vilensky"
+date: today
+format: 
+  html:
+    toc: true
+    depth: 1
+execute:
+  warning: false
+  message: false
+---
+
+# Read in Data
+
+```{r}
+#| label: packages
+
+library(tidyverse)
+library(readxl)
+library(googlesheets4)
+library(usdata)
+library(tidymodels)
+library(ggpubr)
+library(gtsummary)
+```
+
+```{r}
+#| label: read-data
+
+incarceration <- read_csv(here::here("data/incarceration_trends_county.csv"))
+hud_census_2019 <- read_csv(here::here("data/COUNTY_2019_2010census.csv"))
+ca_econ_regions <- read_csv(here::here("data/ca_econ_regions.csv"))
+county_complete <- usdata::county_complete
+
+incarceration_managed <- incarceration |>
+  filter(year == 2019, state_abbr == "CA") |>
+  select(county_name, total_jail_pop_rate, urbanicity)
+
+hud_managed <- hud_census_2019 |>
+  select(Name, `Subsidized units available`, `% Occupied`) |>
+  slice(-53) |>
+  rename(
+    county_name      = Name,
+    units_available  = `Subsidized units available`,
+    pct_occupied     = `% Occupied`
+    ) |>
+  mutate(
+    total_units = floor(100 / pct_occupied * units_available)
+    )
+
+county_complete_managed <- county_complete |>
+  filter(state == "California") |>
+  select(name, pop_2019) |>
+  rename(county_name = name)
+
+afford <- incarceration_managed |>
+  left_join(hud_managed) |>
+  left_join(county_complete_managed) |>
+  left_join(ca_econ_regions) |>
+  mutate(
+    available_unit_rate = units_available / pop_2019 * 100,
+    total_unit_rate     = total_units / pop_2019 * 100
+    )
+
+afford[13, 8] <- "Bay Area"
+afford[41, 8] <- "North State"
+```
+
+# Visualizing
+
+Create plots with total_jail_pop_rate as the outcome variable to identify possibly significant variables.
+
+```{r}
+#| label: plot-functions
+
+plot_scatter <- function(x, data = afford, fill = NULL) {
+  ggplot(
+    data = data, 
+    aes(x = x, y = total_jail_pop_rate, fill = fill, label = county_name)
+    ) +
+    geom_point() + geom_text() + theme_minimal()
+}
+
+plot_boxplot <- function(y, data = afford, fill = NULL) {
+  ggplot(
+    data = data, 
+    aes(
+      y = fct_reorder(y, total_jail_pop_rate), 
+      x = total_jail_pop_rate, 
+      fill = fill
+      )
+    ) +
+    geom_boxplot(width = 0.5) + theme_minimal()
+}
+```
+
+```{r}
+afford$urbanicity |> plot_boxplot()
+afford$econ_region |> plot_boxplot()
+```
+

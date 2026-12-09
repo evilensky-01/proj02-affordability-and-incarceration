@@ -57,9 +57,9 @@ hud_managed <- hud_census_2019 |>
   select(Name, `Subsidized units available`, `% Occupied`) |> # <3>
   slice(-53) |> # <4>
   rename( # <5>
-    county_name  = Name, # <5>
+    county_name      = Name, # <5>
     units_available  = `Subsidized units available`, # <5>
-    pct_occupied = `% Occupied` # <5>
+    pct_occupied     = `% Occupied` # <5>
     ) |> # <5>
   mutate(
     total_units = floor(100 / pct_occupied * units_available) # <6>
@@ -73,7 +73,11 @@ county_complete_managed <- county_complete |>
 afford <- incarceration_managed |>
   left_join(hud_managed) |> # <10>
   left_join(county_complete_managed) |> # <10>
-  left_join(ca_econ_regions) # <10>
+  left_join(ca_econ_regions) |> # <10>
+  mutate( # <11>
+    available_unit_rate = units_available / pop_2019 * 100, # <11>
+    total_unit_rate     = total_units / pop_2019 * 100 # <11>
+    ) # <11>
 
 glimpse(afford)
 ```
@@ -88,10 +92,54 @@ glimpse(afford)
 8. Selected `name` and `pop_2019` to get county names and 2019 populations.
 9. Renamed `name` to `county_name` for easier joining.
 10. Left-joined each data frame by `county_name` because each dataset contained the variable.
+11. Added in `available_unit_rate` and `total_unit_rate` after joining because of Los Angeles county as an outlier in both population and total and available units. It needed `total_units`, which was derived in `hud_managed`, and `units_available`, and `pop_2019` from `county_complete`. Multiplied by 100 to show as a percent, not a decimal.
 
 After setting $-1$ to NA, decided to remove "Average months on waiting list"
 because there were only two observations with no NA. 
 Worth noting that total_jail_pop_rate is per 100k people.
+
+```{r}
+#| label: hist-total-units
+#| echo: false
+
+afford <- read_csv(here::here("data/afford.csv"))
+afford |> ggplot(aes(x = c(1:58), y = total_units, label = county_name)) + 
+  geom_text() + 
+  geom_point() +
+  theme_minimal() +
+  labs(
+    x = "Index",
+    y = "Total Section 8 Housing Units"
+  )
+```
+
+```{r}
+#| label: hist-units-available
+#| echo: false
+afford |> ggplot(aes(x = c(1:58), y = units_available, label = county_name)) + 
+  geom_text() + 
+  geom_point() +
+  theme_minimal() +
+  labs(
+    x = "Index",
+    y = "Available Section 8 Housing Units"
+  )
+```
+
+```{r}
+#| label: hist-pop-2019
+#| echo: false
+afford |> ggplot(aes(x = c(1:58), y = pop_2019, label = county_name)) + 
+  geom_text() + 
+  geom_point() +
+  theme_minimal() +
+  labs(
+    x = "Index",
+    y = "Total Population"
+  )
+```
+
+These plots are evidence of needing Step 11 in the wrangling process. Los Angeles is an outlier, so `units_available` and `total_units` will be made into per-capita rate variables per 100k people.
 
 ```{r}
 afford_na <- afford[!complete.cases(afford),]
@@ -100,3 +148,4 @@ afford_na
 ```
 
 Notably important missing information is Alpine and Sierra county missing the `total_jail_pop_rate`, and Trinity, Del Norte, Nevada, Alpine, Sierra, and Mono counties missing `total_units`.
+

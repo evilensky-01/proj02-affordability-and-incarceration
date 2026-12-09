@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Elazar Vilensky Summerfeld">
-<meta name="dcterms.date" content="2026-12-08">
+<meta name="dcterms.date" content="2026-12-09">
 
 <title>Report: Affordability and Incarceration in California</title>
 <style>
@@ -94,7 +94,7 @@ window.Quarto = {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 8, 2026</p>
+      <p class="date">December 9, 2026</p>
     </div>
   </div>
   
@@ -149,7 +149,11 @@ T = \bigg{\lfloor} \frac{100}{P}A \bigg{\rfloor}
 \]</span></p>
 <p><code>county_complete</code> was filtered to only show counties in California. Variables <code>name</code> and <code>pop_2019</code> were selected, and <code>name</code> was renamed to <code>county_name</code>.</p>
 <p><code>ca_econ_regions</code> was constructed to only have two variables: <code>county_name</code> and <code>econ_region</code>.</p>
-<p>With every dataset containing the variable <code>county_name</code>, every managed dataset was joined with <code>incarceration_managed</code> by using the <code>left_join()</code> function. This joined dataset is called <code>afford</code>.</p>
+<p>With every dataset containing the variable <code>county_name</code>, every managed dataset was joined with <code>incarceration_managed</code> by using the <code>left_join()</code> function. This joined dataset is called <code>afford</code>. Additionally, after observing <code>pop_2019</code>, <code>total_units</code>, and <code>units_available</code> in scatterplots, Los Angeles County was an outlier for all three.</p>
+<p>To account for this, <code>mutate()</code> was used to create <code>total_unit_rate</code> and <code>available_unit_rate</code> using these formulas:</p>
+<p>Let <span class="math inline">\(T\)</span> be the number of total units in a county, <span class="math inline">\(A\)</span> be the number of available units in a county, <span class="math inline">\(N\)</span> be the population of the county, and <span class="math inline">\(R_T\)</span> and <span class="math inline">\(R_A\)</span> be the unit rates for <code>total_units</code> and <code>units_available</code>, respectively: <span class="math display">\[
+R_T = 100 \frac{T}{N}; \text{ } R_A = 100 \frac{A}{N}
+\]</span></p>
 <p>The specific steps and code can be seen here: <a href="data_management.html">Data Management</a>.</p>
 <p>Missing data will be taken care of in the visualization and modeling processes automatically, and NAs were already coded as NAs, so no changes needed to be made for missing data.</p>
 </section>

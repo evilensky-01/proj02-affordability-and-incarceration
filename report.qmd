@@ -82,7 +82,14 @@ $$
 
 `ca_econ_regions` was constructed to only have two variables: `county_name` and `econ_region`.
 
-With every dataset containing the variable `county_name`, every managed dataset was joined with `incarceration_managed` by using the `left_join()` function. This joined dataset is called `afford`.
+With every dataset containing the variable `county_name`, every managed dataset was joined with `incarceration_managed` by using the `left_join()` function. This joined dataset is called `afford`. Additionally, after observing `pop_2019`, `total_units`, and `units_available` in scatterplots, Los Angeles County was an outlier for all three.
+
+To account for this, `mutate()` was used to create `total_unit_rate` and `available_unit_rate` using these formulas:
+
+Let $T$ be the number of total units in a county, $A$ be the number of available units in a county, $N$ be the population of the county, and $R_T$ and $R_A$ be the unit rates for `total_units` and `units_available`, respectively:
+$$
+R_T = 100 \frac{T}{N}; \text{ } R_A = 100 \frac{A}{N}
+$$
 
 The specific steps and code can be seen here: [Data Management](data_management.html).
 

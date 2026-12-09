@@ -36,6 +36,35 @@ ul.task-list li input[type="checkbox"] {
 <link href="report_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="report_files/libs/bootstrap/bootstrap-1bc8a17f135ab3d594c857e9f48e611b.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
@@ -113,7 +142,16 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="data-preparation" class="level1">
 <h1>Data Preparation</h1>
-<p><a href="data_management.html">Data Management</a></p>
+<p><code>incarceration</code> was filtered to the year 2019 with counties only from California with <code>filter(year == 2019, state_abbr == "CA")</code>, and the variables <code>county_name</code> (join), <code>total_jail_pop_rate</code> (outcome), and <code>urbanicity</code> (predictor) were selected.</p>
+<p><code>hud_census_2019</code> had row 53 removed because it’s county name was “Missing, California”. From this, the variables <code>Name</code>, <code>Subsidized units available</code>, and <code>% Occupied</code> were selected and renamed using <code>rename()</code> to <code>county_name</code>, <code>units_available</code>, and <code>pct_occupied</code>, respectively. After, I used <code>mutate()</code> and <code>floor()</code> to create <code>total_units</code> with <code>units_available</code> and <code>pct_occupied</code>, following this equation:</p>
+<p>Let <span class="math inline">\(T\)</span> equal the total number of units, <span class="math inline">\(\lfloor \cdot \rfloor\)</span> be the floor function that rounds down if the result is not an integer, <span class="math inline">\(P\)</span> be the percent of units available (as a percent, not as a decimal), and <span class="math inline">\(A\)</span> be the number of available units: <span class="math display">\[
+T = \bigg{\lfloor} \frac{100}{P}A \bigg{\rfloor}
+\]</span></p>
+<p><code>county_complete</code> was filtered to only show counties in California. Variables <code>name</code> and <code>pop_2019</code> were selected, and <code>name</code> was renamed to <code>county_name</code>.</p>
+<p><code>ca_econ_regions</code> was constructed to only have two variables: <code>county_name</code> and <code>econ_region</code>.</p>
+<p>With every dataset containing the variable <code>county_name</code>, every managed dataset was joined with <code>incarceration_managed</code> by using the <code>left_join()</code> function. This joined dataset is called <code>afford</code>.</p>
+<p>The specific steps and code can be seen here: <a href="data_management.html">Data Management</a>.</p>
+<p>Missing data will be taken care of in the visualization and modeling processes automatically, and NAs were already coded as NAs, so no changes needed to be made for missing data.</p>
 </section>
 <section id="analysis-methods" class="level1">
 <h1>Analysis Methods</h1>
@@ -129,6 +167,9 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="limitations" class="level1">
 <h1>Limitations</h1>
+<ul>
+<li><code>pct_occupied</code> from (HUD, 2026) was likely already rounded, so there might have been additional information lost in rounding <code>total_units</code> down.</li>
+</ul>
 </section>
 <section id="ethics-and-privacy" class="level1">
 <h1>Ethics and Privacy</h1>

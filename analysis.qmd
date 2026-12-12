@@ -5,7 +5,7 @@ date: today
 format: 
   html:
     toc: true
-    depth: 1
+    depth: 2
 execute:
   warning: false
   message: false
@@ -27,6 +27,7 @@ library(gtsummary)
 
 ```{r}
 #| label: read-data
+#| code-fold: true
 
 incarceration <- read_csv(here::here("data/incarceration_trends_county.csv"))
 hud_census_2019 <- read_csv(here::here("data/COUNTY_2019_2010census.csv"))
@@ -59,8 +60,8 @@ afford <- incarceration_managed |>
   left_join(county_complete_managed) |>
   left_join(ca_econ_regions) |>
   mutate(
-    available_unit_rate = units_available / pop_2019 * 100,
-    total_unit_rate     = total_units / pop_2019 * 100
+    available_unit_rate = units_available / pop_2019 * 100000,
+    total_unit_rate     = total_units / pop_2019 * 100000
     )
 
 afford[13, 8] <- "Bay Area"
@@ -73,13 +74,14 @@ Create plots with total_jail_pop_rate as the outcome variable to identify possib
 
 ```{r}
 #| label: plot-functions
+#| code-fold: true
 
-plot_scatter <- function(x, data = afford, fill = NULL) {
+plot_scatter <- function(x, data = afford, fill = NULL, xlab) {
   ggplot(
     data = data, 
-    aes(x = x, y = total_jail_pop_rate, fill = fill, label = county_name)
+    aes(x = x, y = total_jail_pop_rate, fill = fill)
     ) +
-    geom_point() + geom_text() + theme_minimal()
+    geom_point() + theme_minimal() + labs(x = xlab)
 }
 
 plot_boxplot <- function(y, data = afford, fill = NULL) {
@@ -93,10 +95,807 @@ plot_boxplot <- function(y, data = afford, fill = NULL) {
     ) +
     geom_boxplot(width = 0.5) + theme_minimal()
 }
+
+log_plot_scatter <- function(x, data = afford, fill = NULL, xlab) {
+  ggplot(
+    data = data, 
+    aes(x = x, y = log(total_jail_pop_rate), fill = fill)
+    ) +
+    geom_point() + theme_minimal() + labs(x = xlab)
+}
+
+log_plot_boxplot <- function(y, data = afford, fill = NULL) {
+  ggplot(
+    data = data, 
+    aes(
+      y = fct_reorder(y, total_jail_pop_rate), 
+      x = log(total_jail_pop_rate), 
+      fill = fill
+      )
+    ) +
+    geom_boxplot(width = 0.5) + theme_minimal()
+}
 ```
 
 ```{r}
+#| label: initial-categorical-plots
+
 afford$urbanicity |> plot_boxplot()
 afford$econ_region |> plot_boxplot()
+```
+
+```{r}
+#| label: initial-numeric-plots
+
+afford$units_available |> plot_scatter(xlab = "units_available")
+afford$pct_occupied |> plot_scatter(xlab = "pct_occupied")
+afford$total_units |> plot_scatter(xlab = "total_units")
+afford$pop_2019 |> plot_scatter(xlab = "pop_2019")
+afford$available_unit_rate |> plot_scatter(xlab = "available_unit_rate")
+afford$total_unit_rate |> plot_scatter(xlab = "total_unit_rate")
+```
+
+```{r}
+#| label: log-categorical-plots
+
+afford$urbanicity |> log_plot_boxplot()
+afford$econ_region |> log_plot_boxplot()
+```
+
+```{r}
+#| label: log-numeric-rate-plots
+
+afford$units_available |> log_plot_scatter(xlab = "units_available")
+afford$pct_occupied |> log_plot_scatter(xlab = "pct_occupied")
+afford$total_units |> log_plot_scatter(xlab = "total_units")
+afford$pop_2019 |> log_plot_scatter(xlab = "pop_2019")
+afford$available_unit_rate |> log_plot_scatter(xlab = "available_unit_rate")
+afford$total_unit_rate |> log_plot_scatter(xlab = "total_unit_rate")
+```
+
+Looking at the scatterplot comparing `pct_occupied` with `total_jail_pop_rate`, there are negative values, which do not make sense in context, and thus will have to be made missing values for analysis.
+
+```{r}
+afford |> filter(pct_occupied < 25)
+```
+
+Inyo County and Mariposa County will be removed in a new dataset, `afford_50`. If `pct_occupied` ends up not being important in our modeling, then they may be included again by using `afford`.
+
+```{r}
+#| code-fold: true
+afford_50 <- incarceration_managed |> # called 50 because there are 50 observations
+  left_join(hud_managed) |>
+  left_join(county_complete_managed) |>
+  left_join(ca_econ_regions) |>
+  filter(pct_occupied > -0.1, units_available > -0.1) |> # gets rid of rows with negative inputs
+  mutate(
+    available_unit_rate = units_available / pop_2019 * 100000,
+    total_unit_rate     = total_units / pop_2019 * 100000
+    )
+
+afford_50[13, 8] <- "Bay Area"
+afford_50[37, 8] <- "North State"
+
+glimpse(afford_50)
+
+afford_50_na <- afford_50[!complete.cases(afford_50),]
+
+afford_50_na
+
+afford_50_na$county_name
+```
+
+The observations were reduced to 50 in `afford_50`, but there are no more rows with any missing values.
+
+Both `urbanicity` and `econ_region` showed distinctly different ranges in their `total_jail_pop_rate`. Faceting and coloring might reveal more.
+
+```{r}
+#| label: facet-color-scatter-functions-urbanicity
+#| code-fold: true
+fcs_afford_1 <- function(y, x, xlab) {
+  afford |> 
+    ggplot(aes(y = y, x = x, colour = urbanicity)) +
+    geom_point() +
+    geom_smooth(method = "lm") + geom_smooth(se = FALSE) +
+    facet_wrap(~urbanicity, scales = "free") + 
+    scale_colour_viridis_d() +
+    theme_minimal() + 
+    labs(x = xlab)
+}
+
+fcs_afford_50 <- function(y, x, xlab) {
+  afford_50 |> 
+    ggplot(aes(y = y, x = x, colour = urbanicity)) +
+    geom_point() + 
+    geom_smooth(method = "lm") + geom_smooth(se = FALSE) +
+    facet_wrap(~urbanicity, scales = "free") + 
+    scale_colour_viridis_d() +
+    theme_minimal() + 
+    labs(x = xlab)
+}
+```
+
+```{r}
+#| label: facet-color-plotting
+
+fcs_afford_1(
+  y = afford$total_jail_pop_rate,
+  x = afford$units_available,
+  xlab = "units_available"
+  )
+fcs_afford_50(
+  y = afford_50$total_jail_pop_rate,
+  x = afford_50$units_available,
+  xlab = "units_available"
+  )
+
+fcs_afford_1(
+  y = afford$total_jail_pop_rate,
+  x = afford$pct_occupied,
+  xlab = "pct_occupied"
+  )
+fcs_afford_50(
+  y = afford_50$total_jail_pop_rate,
+  x = afford_50$pct_occupied,
+  xlab = "pct_occupied"
+  )
+
+fcs_afford_1(
+  y = afford$total_jail_pop_rate,
+  x = afford$available_unit_rate,
+  xlab = "available_unit_rate"
+  )
+fcs_afford_50(
+  y = afford_50$total_jail_pop_rate,
+  x = afford_50$available_unit_rate,
+  xlab = "available_unit_rate"
+  )
+
+fcs_afford_1(
+  y = afford$total_jail_pop_rate,
+  x = afford$total_unit_rate,
+  xlab = "total_unit_rate"
+  )
+fcs_afford_50(
+  y = afford_50$total_jail_pop_rate,
+  x = afford_50$total_unit_rate,
+  xlab = "total_unit_rate"
+  )
+```
+
+```{r}
+#| label: log-facet-color-plotting
+
+fcs_afford_1(
+  y = log(afford$total_jail_pop_rate),
+  x = afford$units_available,
+  xlab = "units_available"
+  )
+fcs_afford_50(
+  y = log(afford_50$total_jail_pop_rate),
+  x = afford_50$units_available,
+  xlab = "units_available"
+  )
+
+fcs_afford_1(
+  y = log(afford$total_jail_pop_rate),
+  x = afford$pct_occupied,
+  xlab = "pct_occupied"
+  )
+fcs_afford_50(
+  y = log(afford_50$total_jail_pop_rate),
+  x = afford_50$pct_occupied,
+  xlab = "pct_occupied"
+  )
+
+fcs_afford_1(
+  y = log(afford$total_jail_pop_rate),
+  x = afford$available_unit_rate,
+  xlab = "available_unit_rate"
+  )
+fcs_afford_50(
+  y = log(afford_50$total_jail_pop_rate),
+  x = afford_50$available_unit_rate,
+  xlab = "available_unit_rate"
+  )
+
+fcs_afford_1(
+  y = afford$total_jail_pop_rate,
+  x = afford$total_unit_rate,
+  xlab = "total_unit_rate"
+  )
+fcs_afford_50(
+  y = log(afford_50$total_jail_pop_rate),
+  x = afford_50$total_unit_rate,
+  xlab = "total_unit_rate"
+  )
+```
+
+There seem to be weak linear associations across the board for both log-transformed and non-log transformed `total_jail_pop_rate`. There is no clear association between the numeric variables and `total_jail_pop_rate` for rural and small/mid counties, but there is a weak negative association for suburban and urban counties.
+
+Checking `econ_region`:
+
+```{r}
+afford |> 
+  ggplot(aes(x = available_unit_rate, y = total_jail_pop_rate)) + 
+  geom_point() + 
+  facet_wrap(~econ_region, scales = "free")
+
+afford_50 |> 
+  ggplot(aes(x = available_unit_rate, y = total_jail_pop_rate)) + 
+  geom_point() + 
+  facet_wrap(~econ_region, scales = "free")
+```
+
+Some economic regions display moderate linear associations. Namely, "Capital" and "Central Coast", but several points are by themselves and may need to be aggregated. I want to identify all regions with less than 5 counties.
+
+```{r}
+afford |>
+  group_by(econ_region) |>
+  count() |> arrange(desc(n))
+```
+
+Those counties are:
+- Central San Joaquin
+- Redwood
+- Northern San Joaquin
+- Inland SoCal
+- Southern Border
+- Kern County
+- Los Angeles County
+- Orange County
+
+```{r}
+#| label: group-econ-regions
+#| code-fold: true
+afford |> 
+  mutate(gen_region = case_when(
+    econ_region == "Central San Joaquin"  ~ "Central",
+    econ_region == "Redwood"              ~ "Coastal",
+    econ_region == "Northern San Joaquin" ~ "Central",
+    econ_region == "Inland SoCal"         ~ "SoCal",
+    econ_region == "Southern Border"      ~ "SoCal",
+    econ_region == "Kern County"          ~ "SoCal",
+    econ_region == "Los Angeles County"   ~ "SoCal",
+    econ_region == "Orange County"        ~ "SoCal",
+    econ_region == "Central Coast"        ~ "Coastal",
+    TRUE                                  ~ econ_region
+  )) |> 
+  group_by(gen_region) |>
+  count() |> 
+  arrange(desc(n))
+```
+
+Now the new variable `gen_region` (for general region) has at least 7 counties.
+
+```{r}
+#| code-fold: true
+afford_gen <- afford |> 
+  mutate(gen_region = case_when(
+    econ_region == "Central San Joaquin"  ~ "Central",
+    econ_region == "Redwood"              ~ "Coastal",
+    econ_region == "Northern San Joaquin" ~ "Central",
+    econ_region == "Inland SoCal"         ~ "SoCal",
+    econ_region == "Southern Border"      ~ "SoCal",
+    econ_region == "Kern County"          ~ "SoCal",
+    econ_region == "Los Angeles County"   ~ "SoCal",
+    econ_region == "Orange County"        ~ "SoCal",
+    econ_region == "Central Coast"        ~ "Coastal",
+    TRUE                                  ~ econ_region
+  ))
+```
+
+```{r}
+afford_gen |>
+  ggplot(aes(x = total_unit_rate, 
+             y = total_jail_pop_rate, 
+             colour = gen_region)) +
+  geom_point(size = 2) + geom_smooth(method = "lm", se = FALSE) +
+  theme_minimal() + geom_jitter() + facet_wrap(~gen_region)
+```
+
+There seems to be clear associations between `gen_region` and `total_jail_pop_rate` for the Capital, North State, Sierra, and Socal regions. It might be worth noting that the regional variables are likely confounding with urbanicity, so we'll test a kitchen sink model, then do main effects models for `urbanicity`, `gen_region`, a combination of the two, and then interaction models.
+
+# Modeling
+
+## afford_gen
+
+```{r}
+#| label: model-function
+
+tidy_model_mlr <- function(f, data) {
+  mlr_fit <- linear_reg() |>
+    set_engine("lm") |>
+    fit(f, data = data)
+}
+```
+
+```{r}
+#| label: main-effects-adj-r-squared
+
+kitchen_sink <- total_jail_pop_rate ~ . - county_name
+main_effects_1 <- total_jail_pop_rate ~ available_unit_rate +
+  total_unit_rate + urbanicity + econ_region - county_name
+main_effects_2 <- total_jail_pop_rate ~ available_unit_rate + 
+  total_unit_rate + urbanicity + gen_region - county_name
+
+glance(tidy_model_mlr(kitchen_sink, afford_gen))$adj.r.squared
+glance(tidy_model_mlr(main_effects_1, afford_gen))$adj.r.squared
+glance(tidy_model_mlr(main_effects_2, afford_gen))$adj.r.squared
+```
+
+`main_effects_1` has the highest adjusted $R^2$. Now testing interactions:
+
+```{r}
+#| label: interactions-adj-r-squared
+
+int_1 <- total_jail_pop_rate ~ available_unit_rate *
+  total_unit_rate * urbanicity * econ_region - county_name
+int_2 <- total_jail_pop_rate ~ available_unit_rate * 
+  total_unit_rate * urbanicity * gen_region - county_name
+
+glance(tidy_model_mlr(int_1, afford_gen))$adj.r.squared
+glance(tidy_model_mlr(int_2, afford_gen))$adj.r.squared
+```
+
+Both have worse adjusted $R^2$.
+
+```{r}
+#| label: removing-terms
+
+remove_1 <- total_jail_pop_rate ~ total_unit_rate + urbanicity + 
+  econ_region - county_name
+remove_2 <- total_jail_pop_rate ~ available_unit_rate + urbanicity +
+  econ_region - county_name
+remove_3 <- total_jail_pop_rate ~ available_unit_rate +
+  total_unit_rate + econ_region - county_name
+remove_4 <- total_jail_pop_rate ~ available_unit_rate +
+  total_unit_rate + urbanicity - county_name
+
+glance(tidy_model_mlr(remove_1, afford_gen))$adj.r.squared
+glance(tidy_model_mlr(remove_2, afford_gen))$adj.r.squared
+glance(tidy_model_mlr(remove_3, afford_gen))$adj.r.squared
+glance(tidy_model_mlr(remove_4, afford_gen))$adj.r.squared
+```
+
+`remove_2` has the highest adjusted $R^2$ so far. Now testing interactions.
+
+```{r}
+#| label: sifted-interactions
+
+remove_2_int_1 <- total_jail_pop_rate ~ available_unit_rate * urbanicity *
+  econ_region - county_name
+remove_2_int_2 <- total_jail_pop_rate ~ available_unit_rate * urbanicity +
+  econ_region - county_name
+remove_2_int_3 <- total_jail_pop_rate ~ available_unit_rate + urbanicity *
+  econ_region - county_name
+remove_2_int_4 <- total_jail_pop_rate ~ available_unit_rate * econ_region +
+  urbanicity - county_name
+
+glance(tidy_model_mlr(remove_2_int_1, afford_gen))$adj.r.squared
+glance(tidy_model_mlr(remove_2_int_2, afford_gen))$adj.r.squared
+glance(tidy_model_mlr(remove_2_int_3, afford_gen))$adj.r.squared
+glance(tidy_model_mlr(remove_2_int_4, afford_gen))$adj.r.squared
+```
+
+`remove_2_int_4` has the highest adjusted $R^2$ yet (0.6185), so this will be the chosen model.
+
+```{r}
+#| label: model-best-sifted-interaction
+
+tidy_model_mlr(remove_2_int_4, afford_gen) |> tidy() |> print(n = 100)
+```
+
+The interactions between `available_unit_rate` and `econ_region` for regions consisting of only one county show as missing. Will now check interactions with `gen_region` replacing `econ_region` to see if there are improvements.
+
+```{r}
+#| label: gen-region-interactions
+
+gen_int_1 <- total_jail_pop_rate ~ available_unit_rate * urbanicity *
+  gen_region - county_name
+gen_int_2 <- total_jail_pop_rate ~ available_unit_rate * urbanicity +
+  gen_region - county_name
+gen_int_3 <- total_jail_pop_rate ~ available_unit_rate + urbanicity *
+  gen_region - county_name
+gen_int_4 <- total_jail_pop_rate ~ available_unit_rate * gen_region +
+  urbanicity - county_name
+
+glance(tidy_model_mlr(gen_int_1, afford_gen))$adj.r.squared
+glance(tidy_model_mlr(gen_int_2, afford_gen))$adj.r.squared
+glance(tidy_model_mlr(gen_int_3, afford_gen))$adj.r.squared
+glance(tidy_model_mlr(gen_int_4, afford_gen))$adj.r.squared
+```
+
+None of these models have as high of an adjusted $R^2$ as any of the previous interaction models, so now we will model `remove_2_int_2`, which had the second highest adjusted $R^2$ (0.5809).
+
+```{r}
+#| label: second-best-model
+
+tidy_model_mlr(remove_2_int_2, afford_gen) |> tidy() |> print(n = 100)
+```
+
+There are no missing coefficients. The baseline for this model is a rural county in the Bay Area.
+
+## afford_grouped
+
+```{r}
+afford |>
+  mutate(econ_region_grouped = case_when(
+    econ_region == "Kern County"        ~ "Single Counties",
+    econ_region == "Los Angeles County" ~ "Single Counties",
+    econ_region == "Orange County"      ~ "Single Counties",
+    TRUE                                ~ econ_region
+  )) |>
+  group_by(econ_region_grouped) |>
+  count() |> arrange(desc(n))
+```
+
+Every region now has at least 2 counties. The previously alone counties (Kern, Los Angeles, and Orange) are now grouped into "Single Counties".
+
+```{r}
+#| label: afford-grouped
+
+afford_grouped <- afford |>
+  mutate(econ_region_grouped = case_when(
+    econ_region == "Kern County"        ~ "Single Counties",
+    econ_region == "Los Angeles County" ~ "Single Counties",
+    econ_region == "Orange County"      ~ "Single Counties",
+    TRUE                                ~ econ_region
+  ))
+```
+
+```{r}
+#| label: grouped-main-effects-models
+
+grouped_1 <- total_jail_pop_rate ~ total_unit_rate + urbanicity + 
+  econ_region_grouped - county_name
+grouped_2 <- total_jail_pop_rate ~ available_unit_rate + urbanicity +
+  econ_region_grouped - county_name
+grouped_3 <- total_jail_pop_rate ~ available_unit_rate +
+  total_unit_rate + econ_region_grouped - county_name
+
+glance(tidy_model_mlr(grouped_1, afford_grouped))$adj.r.squared
+glance(tidy_model_mlr(grouped_2, afford_grouped))$adj.r.squared
+glance(tidy_model_mlr(grouped_3, afford_grouped))$adj.r.squared
+```
+
+`grouped_2` has the highest adjusted $R^2$ of this list. Testing for interactions now.
+
+```{r}
+#| label: grouped-interactions-models
+
+grouped_int_1 <- total_jail_pop_rate ~ available_unit_rate * urbanicity *
+  econ_region_grouped - county_name
+grouped_int_2 <- total_jail_pop_rate ~ available_unit_rate * urbanicity +
+  econ_region_grouped - county_name
+grouped_int_3 <- total_jail_pop_rate ~ available_unit_rate + urbanicity *
+  econ_region_grouped - county_name
+grouped_int_4 <- total_jail_pop_rate ~ available_unit_rate * econ_region_grouped + 
+  urbanicity - county_name
+
+glance(tidy_model_mlr(grouped_int_1, afford_grouped))$adj.r.squared
+glance(tidy_model_mlr(grouped_int_2, afford_grouped))$adj.r.squared
+glance(tidy_model_mlr(grouped_int_3, afford_grouped))$adj.r.squared
+glance(tidy_model_mlr(grouped_int_4, afford_grouped))$adj.r.squared
+```
+
+`grouped_int_4` now has the highest $R^2$ of any model (0.6326).
+
+```{r}
+tidy_model_mlr(grouped_int_4, afford_grouped) |> tidy() |> print(n = 100)
+```
+
+There are no missing coefficients. Proceed to the equation.
+
+## Model Evaluation
+
+```{r}
+analysis_fit <- tidy_model_mlr(grouped_int_4, afford_grouped)
+analysis_fit_aug <- augment(analysis_fit$fit)
+```
+
+```{r}
+#| label: first-residual-plot
+
+ggplot(analysis_fit_aug, mapping = aes(x = .fitted, y = .resid)) +
+  geom_point(alpha = 0.5) +
+  geom_hline(yintercept = 0, color = "gray", lty = "dashed") +
+  labs(x = "Predicted Jail Pop Rate", y = "Residuals")
+```
+
+Residuals are not random. Let's try a log-transform.
+
+```{r}
+log_fit <- log(total_jail_pop_rate) ~ available_unit_rate * econ_region_grouped + 
+  urbanicity - county_name
+analysis_log_fit <- tidy_model_mlr(log_fit, afford_grouped)
+analysis_log_fit_aug <- augment(analysis_log_fit$fit)
+glance(tidy_model_mlr(log_fit, afford_grouped))$adj.r.squared
+```
+
+Achieved an even higher adjusted $R^2$. It may be worth it to explore other variations of a log-transformed model.
+
+```{r}
+#| label: log-residual-plot
+
+ggplot(analysis_log_fit_aug, mapping = aes(x = .fitted, y = .resid)) +
+  geom_point(alpha = 0.5) +
+  geom_hline(yintercept = 0, color = "gray", lty = "dashed") +
+  labs(x = "Predicted log(Jail Pop Rate)", y = "Residuals")
+```
+
+The residuals look better too. Time to look at log models.
+
+## Log Transformed Models
+
+```{r}
+#| label: log-main-effects-models
+log_main <- log(total_jail_pop_rate) ~ total_unit_rate + available_unit_rate + 
+  urbanicity + econ_region_grouped - county_name
+log_remove_1 <- log(total_jail_pop_rate) ~ total_unit_rate + urbanicity + 
+  econ_region_grouped - county_name
+log_remove_2 <- log(total_jail_pop_rate) ~ total_unit_rate + available_unit_rate + 
+  econ_region_grouped - county_name
+log_remove_3 <- log(total_jail_pop_rate) ~ total_unit_rate + available_unit_rate + 
+  urbanicity - county_name
+
+glance(tidy_model_mlr(log_main, afford_grouped))$adj.r.squared
+glance(tidy_model_mlr(log_remove_1, afford_grouped))$adj.r.squared
+glance(tidy_model_mlr(log_remove_2, afford_grouped))$adj.r.squared
+glance(tidy_model_mlr(log_remove_3, afford_grouped))$adj.r.squared
+```
+
+`log_remove_1` has the highest adjusted $R^2$, but `log_main` is also promising. Let's test both main effects models' interaction models. With this many variables, I will use `leaps`
+
+```{r}
+#| label: log-main-interaction-models
+
+log_main_int_1 <- log(total_jail_pop_rate) ~ total_unit_rate * available_unit_rate + 
+  urbanicity + econ_region_grouped - county_name
+log_main_int_2 <- log(total_jail_pop_rate) ~ total_unit_rate * urbanicity +
+  available_unit_rate + econ_region_grouped - county_name
+log_main_int_3 <- log(total_jail_pop_rate) ~ total_unit_rate * econ_region_grouped + 
+  urbanicity + available_unit_rate - county_name
+log_main_int_4 <- log(total_jail_pop_rate) ~ total_unit_rate + available_unit_rate * 
+  urbanicity + econ_region_grouped - county_name
+log_main_int_5 <- log(total_jail_pop_rate) ~ total_unit_rate + available_unit_rate * 
+  econ_region_grouped + urbanicity - county_name
+log_main_int_6 <- log(total_jail_pop_rate) ~ total_unit_rate + available_unit_rate * 
+  econ_region_grouped * urbanicity - county_name
+
+glance(tidy_model_mlr(log_main_int_1, afford_grouped))$adj.r.squared
+glance(tidy_model_mlr(log_main_int_2, afford_grouped))$adj.r.squared
+glance(tidy_model_mlr(log_main_int_3, afford_grouped))$adj.r.squared
+glance(tidy_model_mlr(log_main_int_4, afford_grouped))$adj.r.squared
+glance(tidy_model_mlr(log_main_int_5, afford_grouped))$adj.r.squared
+glance(tidy_model_mlr(log_main_int_6, afford_grouped))$adj.r.squared
+```
+
+
+```{r}
+#| label: log-remove-1-interaction-models
+
+log_remove_1_int_1 <- log(total_jail_pop_rate) ~ total_unit_rate * urbanicity + 
+  econ_region_grouped - county_name
+log_remove_1_int_2 <- log(total_jail_pop_rate) ~ total_unit_rate * econ_region_grouped + 
+  urbanicity - county_name
+log_remove_1_int_3 <- log(total_jail_pop_rate) ~ total_unit_rate + urbanicity * 
+  econ_region_grouped - county_name
+
+glance(tidy_model_mlr(log_remove_1_int_1, afford_grouped))$adj.r.squared
+glance(tidy_model_mlr(log_remove_1_int_2, afford_grouped))$adj.r.squared
+glance(tidy_model_mlr(log_remove_1_int_3, afford_grouped))$adj.r.squared
+```
+
+`log_main_int_4` has the highest adjusted $R^2$ (0.6861), but `log_remove_1_int_1` has similar adjusted $R^2$ with fewer variables. Let's check its residuals.
+
+```{r}
+#| label: log-interaction-fit-residuals
+
+log_int_fit <- log(total_jail_pop_rate) ~ total_unit_rate * urbanicity + 
+  econ_region_grouped - county_name
+analysis_log_int_fit <- tidy_model_mlr(log_int_fit, afford_grouped)
+analysis_log_int_fit_aug <- augment(analysis_log_int_fit$fit)
+
+ggplot(analysis_log_int_fit_aug, mapping = aes(x = .fitted, y = .resid)) +
+  geom_point(alpha = 0.5) +
+  geom_hline(yintercept = 0, color = "gray", lty = "dashed") +
+  labs(x = "Predicted log(Jail Pop Rate)", y = "Residuals")
+```
+
+```{r}
+#| label: log-main-effects-fit-residuals
+
+log_avail_int_fit <- log(total_jail_pop_rate) ~ available_unit_rate * econ_region_grouped +
+  urbanicity
+analysis_log_avail_int_fit <- tidy_model_mlr(log_avail_int_fit, afford_grouped)
+analysis_log_avail_int_fit_aug <- augment(analysis_log_avail_int_fit$fit)
+
+ggplot(analysis_log_avail_int_fit_aug, mapping = aes(x = .fitted, y = .resid)) +
+  geom_point(alpha = 0.5) +
+  geom_hline(yintercept = 0, color = "gray", lty = "dashed") +
+  labs(x = "Predicted log(Jail Pop Rate)", y = "Residuals")
+```
+
+We still see the fan shape, but it is still the best performing model. 
+Lets get the table summary.
+
+```{r}
+#| label: final-model-summary
+
+analysis_log_avail_int_fit |> tbl_regression()
+```
+
+Our baseline is a rural county in the Bay Area.
+
+Time to bootstrap.
+
+# Bootstrapping
+
+```{r}
+#| label: bootstrap
+
+set.seed(385)
+
+analysis_boots <- afford_grouped |>
+  mutate(log_total_jail_pop_rate = log(total_jail_pop_rate)) |>
+  specify(log_total_jail_pop_rate ~ total_unit_rate * urbanicity + econ_region_grouped) |>
+  generate(reps = 1000, type = "bootstrap") |>
+  fit()
+
+head(analysis_boots)
+```
+
+```{r}
+#| label: bootstrap-ci
+observed_fit <- afford_grouped |>
+  mutate(log_total_jail_pop_rate = log(total_jail_pop_rate)) |>
+  specify(log_total_jail_pop_rate ~ total_unit_rate * urbanicity + econ_region_grouped) |>
+  fit()
+
+boots_ci <- get_confidence_interval(
+  analysis_boots,
+  point_estimate = observed_fit,
+  level = 0.95,
+  type = "percentile"
+)
+
+boots_ci
+```
+
+The only variable without 0 in its CI is `econ_region_grouped`, suggesting there is not a strong association between them and `log(total_jail_pop_rate)`.
+
+```{r}
+afford_grouped |>
+  mutate(log_total_jail_pop_rate = log(total_jail_pop_rate)) |>
+  ggplot(aes(x = total_unit_rate, y = log_total_jail_pop_rate, size = pop_2019)) +
+  geom_point() +
+  geom_smooth(method = "lm", se = FALSE) + geom_smooth(se = FALSE) +
+  theme_minimal()
+```
+
+```{r}
+afford_grouped |>
+  mutate(log_total_jail_pop_rate = log(total_jail_pop_rate)) |>
+  ggplot(aes(x = total_unit_rate, 
+             y = log_total_jail_pop_rate, 
+             colour = econ_region_grouped)) +
+  geom_point() +
+  scale_color_viridis_d() +
+  facet_wrap(~econ_region_grouped, scales = "free") +
+  geom_smooth(method = "lm", se = FALSE) + geom_smooth(se = FALSE) +
+  theme_minimal()
+```
+
+```{r}
+afford_grouped |>
+  mutate(log_total_jail_pop_rate = log(total_jail_pop_rate)) |>
+  ggplot(aes(x = total_unit_rate, 
+             y = log_total_jail_pop_rate, 
+             colour = urbanicity,
+             size = pop_2019)) +
+  geom_point() +
+  scale_color_viridis_d() +
+  facet_wrap(~urbanicity, scales = "free") +
+  geom_smooth(method = "lm", se = FALSE) + geom_smooth(se = FALSE) +
+  theme_minimal()
+```
+
+These plots alone don't say much, but oddly, `urbanicity` seems to have a significant relationship with the outcome variable for suburban and urban areas.
+
+# Results
+
+```{r}
+afford_grouped_log <- afford_grouped |>
+  mutate(log_total_jail_pop_rate = log(total_jail_pop_rate))
+```
+
+```{r}
+#| label: variable-tbl-summary
+
+afford_grouped_log |>
+  tbl_summary(
+    by = urbanicity,
+    include = c(total_jail_pop_rate, available_unit_rate, econ_region_grouped),
+    statistic = list(
+      all_continuous() ~ "{mean} ({sd})",
+      all_categorical() ~ "{n} ({p}%)"
+      )
+    )
+```
+
+```{r}
+#| label: correlation
+cor(afford_grouped_log$log_total_jail_pop_rate, 
+    afford_grouped_log$available_unit_rate, 
+    use = "na.or.complete")
+```
+
+```{r}
+afford_grouped_log |>
+  ggplot(aes(x = total_jail_pop_rate)) + geom_histogram() + theme_minimal()
+
+mean_rate <- mean(afford_grouped_log$log_total_jail_pop_rate, na.rm = TRUE)
+
+afford_grouped_log |>
+  ggplot(aes(x = log_total_jail_pop_rate)) + 
+  geom_histogram() + theme_minimal() +
+  geom_vline(aes(xintercept = mean_rate, colour = "red"))
+```
+
+```{r}
+afford_grouped_log |>
+  ggplot(aes(x = total_jail_pop_rate, y = urbanicity, fill = urbanicity)) + 
+  geom_boxplot() +
+  scale_fill_viridis_d() +
+  labs(fill = NULL) +
+  theme_minimal()
+```
+
+```{r}
+afford_grouped_log |> 
+  ggplot(aes(x = total_jail_pop_rate, 
+             y = fct_reorder(econ_region_grouped, total_jail_pop_rate))) +
+  geom_boxplot() + 
+  theme_minimal()
+```
+
+```{r}
+afford_grouped_log |>
+  filter(econ_region_grouped == "Capital", total_jail_pop_rate > 400)
+
+afford_grouped_log |>
+  filter(econ_region_grouped == "North State", total_jail_pop_rate > 600)
+
+afford_grouped_log |>
+  filter(econ_region_grouped == "Central Coast", total_jail_pop_rate < 250)
+
+afford_grouped_log |>
+  filter(econ_region_grouped == "Bay Area", total_jail_pop_rate > 300)
+```
+
+
+```{r}
+afford_grouped_log |>
+  ggplot(aes(y= total_jail_pop_rate, x = available_unit_rate)) + 
+  geom_point() + 
+  geom_smooth(se = FALSE) + geom_smooth(method = "lm")
+  theme_minimal()
+```
+
+```{r}
+afford_grouped_log |>
+  ggplot(aes(y= total_jail_pop_rate, x = available_unit_rate, colour = urbanicity)) + 
+  geom_point(size = 3, alpha = 0.75) + 
+  scale_color_viridis_d() +
+  theme_minimal() + theme(legend.position = "bottom") +
+  labs(
+    color = NULL,
+    x = "Available Units (Per 100k)",
+    y = "Average Daily Total Jail Population (Per 100k)",
+    title = "Available units and total jail population rate",
+    subtitle = "Colored by urbanicity",
+    caption = "Sources: Vera Institute / HUD"
+  )
 ```
 

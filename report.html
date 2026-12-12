@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Elazar Vilensky Summerfeld">
-<meta name="dcterms.date" content="2026-12-09">
+<meta name="dcterms.date" content="2026-12-11">
 
 <title>Report: Affordability and Incarceration in California</title>
 <style>
@@ -94,7 +94,7 @@ window.Quarto = {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 9, 2026</p>
+      <p class="date">December 11, 2026</p>
     </div>
   </div>
   
@@ -113,7 +113,7 @@ window.Quarto = {
 <section id="data-source" class="level1">
 <h1>Data Source</h1>
 <p>I collected my data from the Vera Incarceration and Inequality Public Data dataset (Vera Institute of Justice [Vera], 2025), the U.S. Department of Housing and Urban Development (HUD) Office of Policy Development and Research 2025 picture of subsidized households (Office of Policy Development and Research [HUD], 2026), and the county_complete dataset from the usdata R package (Çetinkaya-Rundel et al., 2024). Additionally, I created a Google Sheets document (<em>Econ regions</em>), using the economic regions classified by California’s Jobs First website (State of California, 2026).</p>
-<p>All of the datasets, other than <em>Econ regions</em>, are publicly available for download. For reproducibility, I used <code>write.csv</code> to store <em>Econ regions</em> in this repository as <code>ca_econ_regions</code>. The other datasets are <code>incarceration</code>, <code>hud_census_2019</code>, and <code>county_complete</code>, respectively.</p>
+<p>All of the datasets, other than <em>Econ regions</em>, are publicly available for download. For reproducibility, I used <code>write.csv()</code> to store <em>Econ regions</em> in my local repository’s data file as <code>ca_econ_regions</code>. The other datasets are <code>incarceration</code>, <code>hud_census_2019</code>, and <code>county_complete</code>, respectively.</p>
 <p>Vera sourced the <code>incarceration</code> data from Vera’s existing Incarceration Trends project. HUD collected data from agencies and landlords, which they then summarized. Data on the number of units available and units occupied are from HUD’s own administrative records. <code>county_complete</code> is compiled from various federal agencies’ data, including the US Census, the American Community Survey, and data distributed by the Bureau of Labor Statistics.</p>
 <p>In the <code>incarceration</code> dataset, each row represents a county in a given year, indicated by the <code>year</code> column, and includes all counties in the United States. The <code>hud_census_2019</code> dataset was downloaded with a filter on the year 2019 and the state California, so each row is exactly one county in California in 2019. Each row in <code>county_complete</code> is a county in the United States, and non-county-identifying variables (not <code>fips</code>, <code>state</code>, <code>name</code>) are identified by their year. <code>ca_econ_regions</code> was created so that each row was a county in California.</p>
 <section id="references" class="level2">
@@ -153,10 +153,11 @@ T = \bigg{\lfloor} \frac{100}{P}A \bigg{\rfloor}
 <p>With every dataset containing the variable <code>county_name</code>, every managed dataset was joined with <code>incarceration_managed</code> by using the <code>left_join()</code> function. This joined dataset is called <code>afford</code>. Additionally, after observing <code>pop_2019</code>, <code>total_units</code>, and <code>units_available</code> in scatterplots (made with <code>ggplot()</code>, <code>geom_point()</code>, and <code>geom_text()</code> for labeling the points), I identified Los Angeles County as an outlier for all three.</p>
 <p>To account for this, <code>mutate()</code> was used to create <code>total_unit_rate</code> and <code>available_unit_rate</code> using these formulas:</p>
 <p>Let <span class="math inline">\(T\)</span> be the number of total units in a county, <span class="math inline">\(A\)</span> be the number of available units in a county, <span class="math inline">\(N\)</span> be the population of the county, and <span class="math inline">\(R_T\)</span> and <span class="math inline">\(R_A\)</span> be the unit rates for <code>total_units</code> and <code>units_available</code>, respectively: <span class="math display">\[
-R_T = 100 \frac{T}{N}; \text{ } R_A = 100 \frac{A}{N}
+R_T = (100,000) \frac{T}{N}; \text{ } R_A = (100,000) \frac{A}{N}
 \]</span></p>
-<p>The specific steps and code can be seen here: <a href="data_management.html">Data Management</a>.</p>
-<p>Missing data will be taken care of in the visualization and modeling processes automatically, and NAs were already coded as NAs, so no changes needed to be made for missing data. The counties with relevant NA values are: San Francisco County, Trinity County, Del Norte County, Nevada County, Tehama County, Alpine County, Sierra County, and Mono County, bringing <code>afford</code>’s number of observations down to 50. I noticed an error in the column <code>econ_region</code>: San Francisco County and Tehema County were missing their regions, so I manually imputed them. This brings up the number of observations to 52, as those two counties were only missing <code>econ_region</code>.</p>
+<p>The specific steps and code can be seen here, under <strong>Read in Data</strong>: <a href="data_management.html">Data Management</a>.</p>
+<p>Missing data were taken care of in the visualization and modeling processes automatically, and NAs were already coded as NAs, so no changes needed to be made for missing data. The counties with relevant NA values are: San Francisco County, Trinity County, Del Norte County, Nevada County, Tehama County, Alpine County, Sierra County, and Mono County, bringing <code>afford</code>’s number of observations down to 50.</p>
+<p>I noticed an error in the column <code>econ_region</code>: San Francisco County and Tehema County were missing their regions, so I manually imputed them. This brings up the number of observations to 52, as those two counties were only missing <code>econ_region</code>. Additionally, I noticed that there were three counties that were standalone regions in <code>econ_region</code>: Kern County, Los Angeles County, and Orange County. During analysis, this resulted in some errors with missing slope coefficients. So, using <code>case_when()</code>, I relabeled the regions for those counties to “Single Counties”. Finally, after a log-transform that will be explained in the next section, there was a final data frame constructed for analysis, <code>afford_grouped_log</code>, which has 58 observations (6 of which are ommitted due to missing values) and 12 variables.</p>
 </section>
 <section id="analysis-methods" class="level1">
 <h1>Analysis Methods</h1>

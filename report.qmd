@@ -4,20 +4,22 @@ author: "Elazar Vilensky Summerfeld"
 date: today
 format:
   html:
+    code-fold: true
+    echo: true
     toc: false
   pdf:
+    echo: false
     toc: false
     keep-tex: true
 execute:
   warning: false
   message: false
   error: false
-  echo: false 
 ---
 
 ```{r}
 #| label: packages-and-data
-#| echo: false
+
 library(tidyverse)
 library(readxl)
 library(googlesheets4)
@@ -25,6 +27,7 @@ library(usdata)
 library(tidymodels)
 library(ggpubr)
 library(gtsummary)
+library(gt)
 
 incarceration <- read_csv(here::here("data/incarceration_trends_county.csv"))
 hud_census_2019 <- read_csv(here::here("data/COUNTY_2019_2010census.csv"))
@@ -49,7 +52,7 @@ hud_managed <- hud_census_2019 |>
     pct_occupied     = `% Occupied`
     ) |>
   mutate(
-    total_units = floor(100 / pct_occupied * units_available)
+    total_units = floor(100 / pct_occupied * units_available) # floor rounds to the next lowest integer
     )
 
 county_complete_managed <- county_complete |>
@@ -66,18 +69,18 @@ afford <- incarceration_managed |>
     total_unit_rate     = total_units / pop_2019 * 100000
     )
 
-afford[13, 8] <- "Bay Area"
-afford[41, 8] <- "North State"
+afford[13, 8] <- "Bay Area" # filled in empty cell where it should not have been missing
+afford[41, 8] <- "North State" # filled in empty cell where it should not have been missing
 
 afford_grouped_log <- afford |>
   mutate(
-    econ_region_grouped = case_when(
+    econ_region_grouped = case_when( # grouping single counties
       econ_region == "Kern County"        ~ "Single Counties",
       econ_region == "Los Angeles County" ~ "Single Counties",
       econ_region == "Orange County"      ~ "Single Counties",
       TRUE                                ~ econ_region
       ),
-    log_total_jail_pop_rate = log(total_jail_pop_rate)
+    log_total_jail_pop_rate = log(total_jail_pop_rate) # log-transform for outcome variable
     )
 ```
 
@@ -230,7 +233,7 @@ afford_grouped_log |>
     include = c(total_jail_pop_rate, total_unit_rate,
                 available_unit_rate, econ_region_grouped, urbanicity),
     statistic = list(
-      all_continuous() ~ "{median}, {mean} ({sd})",
+      all_continuous() ~ "{median}, {mean} ({sd})", # added median and mean for comparison
       all_categorical() ~ "{n} ({p}%)"
       )
     )
@@ -250,7 +253,7 @@ mean_log_rate  <- mean(afford_grouped_log$log_total_jail_pop_rate, na.rm = TRUE)
 med_log_rate   <- median(afford_grouped_log$log_total_jail_pop_rate, na.rm = TRUE)
 
 afford_grouped_log |>
-  filter(!is.na(available_unit_rate)) |>
+  filter(!is.na(available_unit_rate)) |> # removed missing from available_unit_rate because it was used in modeling, so did not want to show it here
   ggplot(aes(x = total_jail_pop_rate)) +
   geom_histogram(binwidth = 60) +
   geom_vline(aes(xintercept = mean_jail_rate), colour = "darkblue") +
@@ -263,7 +266,7 @@ afford_grouped_log |>
   theme(legend.position="none")
 
 afford_grouped_log |>
-  filter(!is.na(available_unit_rate)) |>
+  filter(!is.na(available_unit_rate)) |> # removed missing from available_unit_rate because it was used in modeling, so did not want to show it here
   ggplot(aes(x = log_total_jail_pop_rate)) +
   geom_histogram(binwidth = 0.15) +
   geom_vline(aes(xintercept = mean_log_rate), colour = "darkblue") +
@@ -291,7 +294,7 @@ mean_unit_avail_rate  <- mean(afford_grouped_log$available_unit_rate, na.rm = TR
 med_unit_avail_rate   <- median(afford_grouped_log$available_unit_rate, na.rm = TRUE)
 
 afford_grouped_log |>
-  filter(!is.na(available_unit_rate)) |>
+  filter(!is.na(available_unit_rate)) |> # removed missing from available_unit_rate because it was used in modeling, so did not want to show it here
   ggplot(aes(x = total_unit_rate)) +
   geom_histogram() +
   geom_vline(aes(xintercept = mean_unit_rate), colour = "darkblue") +
@@ -304,7 +307,7 @@ afford_grouped_log |>
   theme(legend.position="none")
 
 afford_grouped_log |>
-  filter(!is.na(available_unit_rate)) |>
+  filter(!is.na(available_unit_rate)) |> # removed missing from available_unit_rate because it was used in modeling, so did not want to show it here
   ggplot(aes(x = available_unit_rate)) +
   geom_histogram() +
   geom_vline(aes(xintercept = mean_unit_avail_rate), colour = "darkblue") +
@@ -323,7 +326,7 @@ afford_grouped_log |>
 #| fig-cap: "log-transformed total jail population rate by urbanicity"
 
 afford_grouped_log |>
-  filter(!is.na(available_unit_rate)) |>
+  filter(!is.na(available_unit_rate)) |> # removed missing from available_unit_rate because it was used in modeling, so did not want to show it here
   ggplot(aes(
     y = urbanicity, 
     x = log_total_jail_pop_rate)) +
@@ -340,7 +343,7 @@ afford_grouped_log |>
 #| fig-cap: "log-transformed total jail population rate by economic region"
 
 afford_grouped_log |>
-  filter(!is.na(available_unit_rate)) |>
+  filter(!is.na(available_unit_rate)) |> # removed missing from available_unit_rate because it was used in modeling, so did not want to show it here
   ggplot(aes(
     y = fct_reorder(econ_region_grouped, total_jail_pop_rate), 
     x = log_total_jail_pop_rate)) +
@@ -354,7 +357,28 @@ afford_grouped_log |>
 
 In @fig-urbanicity, we can see that the median values and ranges of `log_total_jail_pop_rate` differ between urbanicity levels. The urban log-rate range sits within the range of suburban's, marking the two as individually as not distinctive from each other. However, the log-rates are noticeably higher for small/mid-sized counties and even more so for rural counties.
 
-@fig-econ-region was plotted by using `fct_reorder()` on `econ_region_grouped` using `log_total_jail_pop_rate`. There seems to be obvious differences in log-rates between economic regions, but having `econ_regions_grouped` as an interaction variable was avoided due to the small counts in several of the groups, with over half of the groups having less than 5 observations each, and over a third of them having less than 4 observations each.
+@fig-econ-region was plotted by using `fct_reorder()` on `econ_region_grouped` using `log_total_jail_pop_rate`. There seems to be obvious differences in log-rates between economic regions, but having `econ_regions_grouped` as an interaction variable was avoided due to the small counts in several of the groups, with over half of the groups having less than 5 observations each, and over a third of them having less than 4 observations each, as seen in @tbl-econ-region-counts.
+
+```{r}
+#| label: tbl-econ-region-counts
+#| tbl-cap: "Number of counties in each economic region"
+
+afford_grouped_log |>
+  group_by(econ_region_grouped) |>
+  count() |>
+  arrange(desc(n)) |>
+  ungroup() |> # ungroups so that the econ_region_grouped variable shows up as a column
+  gt() |>
+  cols_label(
+    econ_region_grouped = "Economic Region",
+    n                   = "N"
+  ) |>
+  tab_style(
+    style = cell_text(weight = "bold"),
+    locations = cells_column_labels()
+  )
+```
+
 
 ## Modeling
 
@@ -372,7 +396,9 @@ project_fit <- linear_reg() |>
 
 project_fit |> 
   tbl_regression(
-    estimate_fun = label_style_sigfig(digits = 4), conf.int = FALSE)
+    estimate_fun = label_style_sigfig(digits = 4), # rounds the coefficient digits to 4 decimals
+    conf.int = FALSE # removes confidence interval. It will be shown in bootstrapping.
+    )
 ```
 
 ```{r}
@@ -421,10 +447,11 @@ ggplot(project_fit_aug, mapping = aes(x = .fitted, y = .resid)) +
 
 @fig-model-resid shows the residuals from the model. We can see that there is some fanning as the predicted values increase, implying non-constant variance.
 
-Due to the small sample size, I bootstrapped the model with `set.seed(385)` with 1000 repetitions. The tibble below shows the derived 95% confidence intervals.
+Due to the small sample size, I bootstrapped the model with `set.seed(385)` with 1000 repetitions. @tbl-bootstrap shows the derived 95% confidence intervals.
 
 ```{r}
-#| label: bootstrap
+#| label: tbl-bootstrap
+#| tbl-cap: "Bootstrapped coefficient 95% confidence intervals"
 
 set.seed(385)
 
@@ -444,14 +471,28 @@ boots_ci <- get_confidence_interval(
   type = "percentile"
 )
 
-boots_ci
+boots_ci |> 
+  mutate(
+    lower_ci = round(lower_ci, 4),
+    upper_ci = round(upper_ci, 4)
+  ) |>
+  gt() |> 
+  cols_label(
+    term     = "Coefficient Variable Name",
+    lower_ci = "Low CI",
+    upper_ci = "High CI"
+  ) |>
+  tab_style(
+    style     = cell_text(weight = "bold"), # bolds text
+    locations = cells_column_labels() # makes sure that the bold font is applied only to the column labels
+  )
 ```
 
 # Conclusion
 
-The only variable without 0 in its confidence interval was `econ_region_grouped`, and only for the regions Capital, North State, Redwood, and Southern Border when compared against the Bay Area region. This implies there is not enough evidence to suggest that the available Section 8 housing unit rate has a statistically significant effect on the average total jail population rate, controlling for urbanicity. Similarly, there is not enough evidence to suggest that the urbanicity of a county has a statistically significant effect on on the average total jail population rate.
+The only variable without 0 in its confidence interval (as seen in @tbl-bootstrap) was `econ_region_grouped`, and only for the regions Capital, North State, Redwood, and Southern Border when compared against the Bay Area region. This implies there is not enough evidence to suggest that the available Section 8 housing unit rate has a statistically significant effect on the average total jail population rate, controlling for urbanicity. Similarly, there is not enough evidence to suggest that the urbanicity of a county has a statistically significant effect on on the average total jail population rate.
 
-Because their intervals do not include zero, we can claim the following with 95% confidence when comparing against a county in the Bay Area:
+Because their intervals do not include zero, we can claim the following with 95% confidence when comparing against a county in the Bay Area, and all else is held constant:
 
 1. For counties in the Capital region, the average total jail population rate is between 19.12% ($(e^{0.175} - 1) \times 100 \approx 19.12$) to 86.82% ($(e^{0.625} - 1) \times 100 \approx 86.82$) higher.
 
@@ -461,15 +502,29 @@ Because their intervals do not include zero, we can claim the following with 95%
 
 4. For counties in the Southern Border region, the average total jail population rate is between 1.68% ($(e^{0.0167} - 1) \times 100 \approx 1.68$) to 47.99% ($(e^{0.392} - 1) \times 100 \approx 47.99$) higher.
 
-Contradictory to the research question, not only is the availability of affordable housing not significantly associated with total jail population rates, it also, with the provided model, shows a positive association on average, rather than a negative association.
+Contradictory to the research question, the availability of affordable housing is not significantly associated with total jail population rates. However, with the model I *did* make, rural and small/mid counties showed a positive association between the available Section 8 housing unit rate and total jail population rate, whereas suburban and urban counties showed negative associations, consistent with the slopes seen in @fig-colored-scatterplot.
 
 # Recommendations
 
+Because of the heteroscadacity observed in @fig-model-resid, I would suggest incorporating other possibly confounding variables, such as police department funding, median houshold income, or other socioeconomic indicators. Because the sample size from observing only counties in California is low, I would recommend one of two options: assessing this at the city level, or including all counties in the United States.
+
+For recommendations in modeling, I would use repeated measures ANOVA in the future, referencing widely distributed federal housing development grants to compare the jail population rates between cities who received funding and those who did not over time. Another option could be some form of time series analysis.
+
+I suspect that these additions/changes could better model the changes in average total jail population rates by incorporating the disparities in socioeconomic conditions of different regions. Performing time series analysis could also benefit interpretations by considering specific time periods where grants were distributed and implemented. Generally, socioeconomic conditions are at least decent indicators for criminal justice-related studies, so I'm confident that introducing such variables would improve the model.
+
 # Limitations
 
-- `pct_occupied` from (HUD, 2026) was likely already rounded, so there might have been additional information lost in rounding `total_units` down.
+There were several limitations regarding population and occupation measurement. Values provided by `pct_occupied` (HUD, 2026) are whole numbers, and thus likely rounded, meaning some information has been lost. The same holds true for my calculation of `total_units`, which used a floor function, losing some information. 
+
+The calculations for the unit rates, both total and available, are valid because they are standard per-capita calculations. However, there will be different results if the results were calculated as being per 100k units versus per 100k people in the county.
+
+The small sample size may reduce the reliability of this project, as there is skew in the predictors, namely `total_unit_rate` and `available_unit_rate`. Additionally, since both `available_unit_rate` and `log_total_jail_pop_rate` are calculated with the county's population, there may be colinearity between the two, despite there being no significant association in this project. Similarly, `urbanicity` and `econ_region_grouped` are both geographic variables, the former being determined by population density.
 
 # Ethics and Privacy
+
+My datasets of choice did not include any personal information of individuals, as their variables were aggregate values from the counties. All of the datasets are publicly available for download, so no scraping was needed to acquire the information. 
+
+As for possible biases, the standards for enrollment in welfare programs could be different over the years present in the dataset, indicating historical bias. Census data also suffers from systemic issues such as gerrymandering to count prison populations in the county population rather than prisoners’ hometowns, missing or ignoring immigrant communities, and historical undercounting of minorities and overcounting of white communities.
 
 # AI Disclosure
 

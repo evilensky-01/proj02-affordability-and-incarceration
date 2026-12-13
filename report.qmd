@@ -57,8 +57,8 @@ afford <- incarceration_managed |>
   left_join(county_complete_managed) |>
   left_join(ca_econ_regions) |>
   mutate(
-    available_unit_rate = units_available / pop_2019 * 100,
-    total_unit_rate     = total_units / pop_2019 * 100
+    available_unit_rate = units_available / pop_2019 * 100000,
+    total_unit_rate     = total_units / pop_2019 * 100000
     )
 
 afford[13, 8] <- "Bay Area"
@@ -72,7 +72,7 @@ afford_grouped_log <- afford |>
       econ_region == "Orange County"      ~ "Single Counties",
       TRUE                                ~ econ_region
       ),
-    log_total_jail_pop_rate <- log(total_jail_pop_rate)
+    log_total_jail_pop_rate = log(total_jail_pop_rate)
     )
 ```
 
@@ -147,11 +147,211 @@ The specific steps and code can be seen here, under **Read in Data**: [Data Mana
 
 Missing data were taken care of in the visualization and modeling processes automatically, and NAs were already coded as NAs, so no changes needed to be made for missing data. The counties with relevant NA values are: San Francisco County, Trinity County, Del Norte County, Nevada County, Tehama County, Alpine County, Sierra County, and Mono County, bringing `afford`'s number of observations down to 50. 
 
-I noticed an error in the column `econ_region`: San Francisco County and Tehema County were missing their regions, so I manually imputed them. This brings up the number of observations to 52, as those two counties were only missing `econ_region`. Additionally, I noticed that there were three counties that were standalone regions in `econ_region`: Kern County, Los Angeles County, and Orange County. During analysis, this resulted in some errors with missing slope coefficients. So, using `case_when()`, I relabeled the regions for those counties to "Single Counties". Finally, after a log-transform that will be explained in the next section, there was a final data frame constructed for analysis, `afford_grouped_log`, which has `{r} nrow(afford_grouped_log)` observations (6 of which are ommitted due to missing values) and `{r} ncol(afford_grouped_log)` variables.
+I noticed an error in the column `econ_region`: San Francisco County and Tehema County were missing their regions, so I manually imputed them. This brings up the number of observations to 52, as those two counties were only missing `econ_region`. Additionally, I noticed that there were three counties that were standalone regions in `econ_region`: Kern County, Los Angeles County, and Orange County. During analysis, this resulted in some errors with missing slope coefficients. So, using `case_when()`, I relabeled the regions for those counties to "Single Counties". Finally, after a log-transform that will be explained in **Results**, there was a final data frame constructed for analysis, `afford_grouped_log`, which has `{r} nrow(afford_grouped_log)` observations (6 of which are ommitted due to missing values) and `{r} ncol(afford_grouped_log)` variables.
+
+To summarize the final variables that will be used in this project, we have:
+
+1. `total_jail_pop_rate` (Vera, 2025): continuous; the average daily total county jail population per day, per 100k people.
+
+2. `urbanicity` (Vera, 2025): nominal; counties classified as rural, small/mid, suburban, or urban.
+
+3. `available_unit_rate` (HUD, 2026; Çetinkaya-Rundel, 2024): continuous; calculated from `units_available` and `pop_2019`, the number of available Section 8 housing units per 100k people.
+
+4. `total_unit_rate` (HUD, 2026; Çetinkaya-Rundel, 2024): continuous; calculated from `total_units` and `pop_2019`, the total number of Section 8 housing units per 100k people.
+
+5. `econ_region_grouped` (State of California, 2026): nominal; originally `econ_regions`, this mutated variable describes the State of California's Jobs First economic region interpretation of California's counties. Kern County, Los Angeles County, and Orange County are grouped under "Single Counties".
 
 # Analysis Methods
 
+Recalling that the research question is comparing available affordable housing to jail population rates, a scatterplot was used to first assess a possible linear relationship.
+
+```{r}
+#| label: initial-scatterplot
+
+afford_grouped_log |>
+  ggplot(aes(x = available_unit_rate, y = total_jail_pop_rate)) +
+  geom_point(alpha = 0.75) +
+  theme_minimal() +
+  labs(
+    x = "Available units (per 100k)",
+    y = "Average daily jail population (per 100k)",
+    title = "Available units and total jail population rate",
+    caption = "Source: Vera 2025, HUD 2026"
+  )
+```
+
+There is not an obvious linear relationship from this plot alone, but considering `urbanicity` revealed possible linear relationships with an interaction term.
+
+```{r}
+#| label: colored-scatterplot
+
+afford_grouped_log |>
+  ggplot(aes(y= total_jail_pop_rate, x = available_unit_rate, colour = urbanicity)) + 
+  geom_point(size = 2, alpha = 0.8) + 
+  scale_color_viridis_d() +
+  theme_minimal() +
+  geom_smooth(method = "lm", se = FALSE) +
+  theme(legend.position = "bottom") +
+  labs(
+    color = NULL,
+    x = "Available units (per 100k)",
+    y = "Average daily jail population (per 100k)",
+    title = "Available units and total jail population rate",
+    subtitle = "Colored by urbanicity",
+    caption = "Sources: Vera 2025, HUD 2026"
+  )
+```
+
+Although the relationship isn't clear, there are separations in `total_jail_pop_rate` by `urbanicity`. Rural and small/mid counties have higher rates than suburban and urban counties. Moreover, the slopes are different for each `urbanicity` group.
+
+These visualizations suggest a linear model may be appropriate, especially for a continuous dependent (outcome) variable. Due to the small sample size $(n = 52)$, I will be bootstrapping the final model to infer statistical significance and ranges of coefficient contributions to the estimated outcome.
+
 # Results
+
+## Variable Summaries
+
+In @tbl-summary, the unknowns reflect the missing data discussed in the **Data Preparation** section. Continuous variables `total_jail_pop_rate` ("Total Jail Population (Per 100k)") and `available_unit_rate` ("Available Section 8 Units (Per 100k)") show their mean value alongside their standard devations, and the categorical variables, `econ_region_grouped` ("California Economic Regions") and `urbanicity` ("Urbanicity"), show the counts and the percent proportion of the dataset.
+
+```{r}
+#| label: tbl-summary
+
+afford_grouped_log |>
+  tbl_summary(
+    label = list(
+      total_jail_pop_rate = "Total Jail Population (Per 100k)",
+      total_unit_rate     = "Total Section 8 Units (Per 100k)",
+      available_unit_rate = "Available Section 8 Units (Per 100k)",
+      econ_region_grouped = "California Economic Regions",
+      urbanicity          = "Urbanicity"
+    ),
+    include = c(total_jail_pop_rate, total_unit_rate,
+                available_unit_rate, econ_region_grouped, urbanicity),
+    statistic = list(
+      all_continuous() ~ "{median}, {mean} ({sd})",
+      all_categorical() ~ "{n} ({p}%)"
+      )
+    )
+```
+
+```{r}
+#| label: fig-total-jail-pop-hist
+#| fig-cap: "Outcome variable histograms"
+#| fig-subcap:
+#|   - "Total jail population rate"
+#|   - "log-transformed total jail population rate" 
+#| layout-ncol: 2
+
+mean_jail_rate <- mean(afford_grouped_log$total_jail_pop_rate, na.rm = TRUE)
+med_jail_rate  <- median(afford_grouped_log$total_jail_pop_rate, na.rm = TRUE)
+mean_log_rate  <- mean(afford_grouped_log$log_total_jail_pop_rate, na.rm = TRUE)
+med_log_rate   <- median(afford_grouped_log$log_total_jail_pop_rate, na.rm = TRUE)
+
+afford_grouped_log |>
+  filter(!is.na(available_unit_rate)) |>
+  ggplot(aes(x = total_jail_pop_rate)) +
+  geom_histogram(binwidth = 60) +
+  geom_vline(aes(xintercept = mean_jail_rate), colour = "darkblue") +
+  geom_vline(aes(xintercept = med_jail_rate), colour = "red") +
+  theme_minimal() +
+  labs(
+    x = NULL,
+    y = "Frequency",
+  ) +
+  theme(legend.position="none")
+
+afford_grouped_log |>
+  filter(!is.na(available_unit_rate)) |>
+  ggplot(aes(x = log_total_jail_pop_rate)) +
+  geom_histogram(binwidth = 0.15) +
+  geom_vline(aes(xintercept = mean_log_rate), colour = "darkblue") +
+  geom_vline(aes(xintercept = med_log_rate), colour = "red") +
+  theme_minimal() +
+  labs(
+    x = NULL,
+    y = "Frequency"
+  )
+```
+
+@fig-total-jail-pop-hist displays histograms of `total_jail_pop_rate` (@fig-total-jail-pop-hist-1) and `log(total_jail_pop_rate)` (@fig-total-jail-pop-hist-2), where the blue line is the mean, and the red line is the median. Observations where `available_unit_rate` was missing were omitted. The former shows a right-skew, and the latter is more normally distributed. However, since both plots have higher means than medians, both display at least slight right-skew. For my analysis, we ended up using `log(total_jail_pop_rate)` as our dependent variable.
+
+```{r}
+#| label: fig-other-histograms
+#| fig-cap: "Section 8 unit rates, total and available"
+#| fig-subcap:
+#|   - "Total Section 8 unit rate (per 100k)"
+#|   - "Available Section 8 unit rate (per 100k)" 
+#| layout-ncol: 2
+
+mean_unit_rate        <- mean(afford_grouped_log$total_unit_rate, na.rm = TRUE)
+med_unit_rate         <- median(afford_grouped_log$total_unit_rate, na.rm = TRUE)
+mean_unit_avail_rate  <- mean(afford_grouped_log$available_unit_rate, na.rm = TRUE)
+med_unit_avail_rate   <- median(afford_grouped_log$available_unit_rate, na.rm = TRUE)
+
+afford_grouped_log |>
+  filter(!is.na(available_unit_rate)) |>
+  ggplot(aes(x = total_unit_rate)) +
+  geom_histogram() +
+  geom_vline(aes(xintercept = mean_unit_rate), colour = "darkblue") +
+  geom_vline(aes(xintercept = med_unit_rate), colour = "red") +
+  theme_minimal() +
+  labs(
+    x = NULL,
+    y = "Frequency",
+  ) +
+  theme(legend.position="none")
+
+afford_grouped_log |>
+  filter(!is.na(available_unit_rate)) |>
+  ggplot(aes(x = available_unit_rate)) +
+  geom_histogram() +
+  geom_vline(aes(xintercept = mean_unit_avail_rate), colour = "darkblue") +
+  geom_vline(aes(xintercept = med_unit_avail_rate), colour = "red") +
+  theme_minimal() +
+  labs(
+    x = NULL,
+    y = "Frequency"
+  )
+```
+
+@fig-other-histograms displays histograms of `total_unit_rate` (@fig-other-histograms-1) and `available_unit_rate` (@fig-other-histograms-2), where the blue line is the mean, and the red line is the median. Observations where `available_unit_rate` was missing were omitted. Both show clear right-skew, as supported by their means being higher than their medians.
+
+```{r}
+#| label: fig-urbanicity
+#| fig-cap: "log-transformed total jail population rate by urbanicity"
+
+afford_grouped_log |>
+  filter(!is.na(available_unit_rate)) |>
+  ggplot(aes(
+    y = fct_reorder(urbanicity, total_jail_pop_rate), 
+    x = log_total_jail_pop_rate)) +
+  geom_boxplot() +
+  theme_minimal() +
+  labs(
+    x = NULL,
+    y = "Urbanicity"
+  )
+```
+
+```{r}
+#| label: fig-econ-region
+#| fig-cap: "log-transformed total jail population rate by economic region"
+
+afford_grouped_log |>
+  filter(!is.na(available_unit_rate)) |>
+  ggplot(aes(
+    y = fct_reorder(econ_region_grouped, total_jail_pop_rate), 
+    x = log_total_jail_pop_rate)) +
+  geom_boxplot() +
+  theme_minimal() +
+  labs(
+    x = NULL,
+    y = "California economic regions, grouped"
+  )
+```
+
+@fig-urbanicity
+
+@fig-econ-region
 
 # Conclusion
 

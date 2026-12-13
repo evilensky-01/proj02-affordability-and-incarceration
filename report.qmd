@@ -33,7 +33,12 @@ county_complete <- usdata::county_complete
 
 incarceration_managed <- incarceration |>
   filter(year == 2019, state_abbr == "CA") |>
-  select(county_name, total_jail_pop_rate, urbanicity)
+  select(county_name, total_jail_pop_rate, urbanicity) |>
+  mutate(
+    urbanicity = factor(urbanicity,
+                        levels = c("rural", "small/mid", "suburban", "urban"),
+                        ordered = TRUE)
+  )
 
 hud_managed <- hud_census_2019 |>
   select(Name, `Subsidized units available`, `% Occupied`) |>
@@ -121,7 +126,7 @@ Vera Institute of Justice (2025). Incarceration and Inequality Public Data [Data
 
 `incarceration` has `{r} nrow(incarceration)` observations and  `{r} ncol(incarceration)` variables, and `incarceration_managed` has `{r} nrow(incarceration_managed)` observations and `{r} ncol(incarceration_managed)` variables. `hud_census_2019` has `{r} nrow(hud_census_2019)` observations and  `{r} ncol(hud_census_2019)` variables, and `hud_managed` has `{r} nrow(hud_managed)` observations and `{r} ncol(hud_managed)` variables. `county_complete` has `{r} nrow(county_complete)` observations and  `{r} ncol(county_complete)` variables, and `county_complete_managed` has `{r} nrow(county_complete_managed)` observations and `{r} ncol(county_complete_managed)` variables. `ca_econ_regions` has `{r} nrow(ca_econ_regions)` observations and  `{r} ncol(ca_econ_regions)` variables. The final dataset for analysis, `afford`, has `{r} nrow(afford)` observations and  `{r} ncol(afford)` variables.
 
-`incarceration` was filtered to the year 2019 with counties only from California with `filter(year == 2019, state_abbr == "CA")`, and the variables `county_name` (join), `total_jail_pop_rate` (outcome), and `urbanicity` (predictor) were selected.
+`incarceration` was filtered to the year 2019 with counties only from California with `filter(year == 2019, state_abbr == "CA")`, and the variables `county_name`, `total_jail_pop_rate`, and `urbanicity` were selected. `urbanicity` was made into an ordered factor using `factor(ordered = TRUE)`.
 
 `hud_census_2019` had row 53 removed because it's county name was "Missing, California". From this, the variables `Name`, `Subsidized units available`, and `% Occupied` were selected and renamed using `rename()` to `county_name`, `units_available`, and `pct_occupied`, respectively. After, I used `mutate()` and `floor()` to create `total_units` with `units_available` and `pct_occupied`, following this equation:
 
@@ -163,10 +168,11 @@ To summarize the final variables that will be used in this project, we have:
 
 # Analysis Methods
 
-Recalling that the research question is comparing available affordable housing to jail population rates, a scatterplot was used to first assess a possible linear relationship.
+Recalling that the research question is comparing available affordable housing to jail population rates, @fig-initial-scatterplot was used to first assess a possible linear relationship.
 
 ```{r}
-#| label: initial-scatterplot
+#| label: fig-initial-scatterplot
+#| fig-cap: "Available units and total jail population rate"
 
 afford_grouped_log |>
   ggplot(aes(x = available_unit_rate, y = total_jail_pop_rate)) +
@@ -174,16 +180,15 @@ afford_grouped_log |>
   theme_minimal() +
   labs(
     x = "Available units (per 100k)",
-    y = "Average daily jail population (per 100k)",
-    title = "Available units and total jail population rate",
-    caption = "Source: Vera 2025, HUD 2026"
+    y = "Average daily jail population (per 100k)"
   )
 ```
 
-There is not an obvious linear relationship from this plot alone, but considering `urbanicity` revealed possible linear relationships with an interaction term.
+There is not an obvious linear relationship from this plot alone, but considering `urbanicity` in @fig-colored-scatterplot revealed possible linear relationships with an interaction term.
 
 ```{r}
-#| label: colored-scatterplot
+#| label: fig-colored-scatterplot
+#| fig-cap: "Available units and total jail population rate, colored by urbanicity"
 
 afford_grouped_log |>
   ggplot(aes(y= total_jail_pop_rate, x = available_unit_rate, colour = urbanicity)) + 
@@ -195,10 +200,7 @@ afford_grouped_log |>
   labs(
     color = NULL,
     x = "Available units (per 100k)",
-    y = "Average daily jail population (per 100k)",
-    title = "Available units and total jail population rate",
-    subtitle = "Colored by urbanicity",
-    caption = "Sources: Vera 2025, HUD 2026"
+    y = "Average daily jail population (per 100k)"
   )
 ```
 
@@ -214,6 +216,7 @@ In @tbl-summary, the unknowns reflect the missing data discussed in the **Data P
 
 ```{r}
 #| label: tbl-summary
+#| tbl-cap: "Key variables summary"
 
 afford_grouped_log |>
   tbl_summary(
@@ -255,7 +258,7 @@ afford_grouped_log |>
   theme_minimal() +
   labs(
     x = NULL,
-    y = "Frequency",
+    y = "Frequency"
   ) +
   theme(legend.position="none")
 
@@ -296,7 +299,7 @@ afford_grouped_log |>
   theme_minimal() +
   labs(
     x = NULL,
-    y = "Frequency",
+    y = "Frequency"
   ) +
   theme(legend.position="none")
 
@@ -322,7 +325,7 @@ afford_grouped_log |>
 afford_grouped_log |>
   filter(!is.na(available_unit_rate)) |>
   ggplot(aes(
-    y = fct_reorder(urbanicity, total_jail_pop_rate), 
+    y = urbanicity, 
     x = log_total_jail_pop_rate)) +
   geom_boxplot() +
   theme_minimal() +
@@ -349,11 +352,116 @@ afford_grouped_log |>
   )
 ```
 
-@fig-urbanicity
+In @fig-urbanicity, we can see that the median values and ranges of `log_total_jail_pop_rate` differ between urbanicity levels. The urban log-rate range sits within the range of suburban's, marking the two as individually as not distinctive from each other. However, the log-rates are noticeably higher for small/mid-sized counties and even more so for rural counties.
 
-@fig-econ-region
+@fig-econ-region was plotted by using `fct_reorder()` on `econ_region_grouped` using `log_total_jail_pop_rate`. There seems to be obvious differences in log-rates between economic regions, but having `econ_regions_grouped` as an interaction variable was avoided due to the small counts in several of the groups, with over half of the groups having less than 5 observations each, and over a third of them having less than 4 observations each.
+
+## Modeling
+
+```{r}
+#| label: tbl-linear-model
+#| tbl-cap: "Model coefficient estimates"
+#| tbl-cap-location: top
+
+project_fit <- linear_reg() |>
+    set_engine("lm") |>
+    fit(
+      log_total_jail_pop_rate ~ available_unit_rate * urbanicity + econ_region_grouped,
+      data = afford_grouped_log
+      )
+
+project_fit |> 
+  tbl_regression(
+    estimate_fun = label_style_sigfig(digits = 4), conf.int = FALSE)
+```
+
+```{r}
+#| label: fig-model-resid
+#| fig-cap: "Predicted log(Jail Pop Rate)"
+
+project_fit_aug <- augment(project_fit$fit)
+
+ggplot(project_fit_aug, mapping = aes(x = .fitted, y = .resid)) +
+  geom_point(alpha = 0.5) +
+  geom_hline(yintercept = 0, color = "black", lty = "dashed") +
+  labs(x = NULL, y = "Residuals") +
+  theme_minimal()
+```
+
+
+@tbl-linear-model tables the coefficient estimates for the following model: `log_total_jail_pop_rate ~ available_unit_rate * urbanicity + econ_region_grouped`. The model achieved an $R^2_{\text{adj}} =$ `{r} glance(project_fit)$adj.r.squared |> round(4)`. With `tidy()`, we can see the intercept is 5.72 (or approximately 304.9 if exponentiated) for our baseline county, a rural county in the Bay Area. Interpreting the model's coefficients,
+
+1. For every 1-unit increase in the number of available Section 8 housing units (per 100k people), there is a 0.02% increase ($(e^{0.0002} - 1) \times 100 \approx 0.02$) in the average total jail population rate.
+
+2. All else held constant, for small/mid counties, the average total jail population rate is 15.3% lower ($(e^{-0.1661} - 1) \times 100 \approx -15.30$) than rural counties. Additionally, for every 1-unit increase in the number of available Section 8 housing units (per 100k people) in small/mid counties, there is an average increase of 0.04% ($(e^{0.0002 +0.0002} - 1) \times 100 \approx 0.04$) in the average total jail population rate.
+
+3. All else held constant, for suburban counties, the average total jail population rate is 6.10% higher ($(e^{0.0592} - 1) \times 100 \approx 6.10$) than rural counties. Additionally, for every 1-unit increase in the number of available Section 8 housing units (per 100k people) in suburban counties, there is an average decrease of 0.27% ($(e^{0.0002-0.0029} - 1) \times 100 \approx -0.27$) in the average total jail population rate.
+
+4. All else held constant, for urban counties, the average total jail population rate is 27.75% lower ($(e^{0.0592} - 1) \times 100 \approx 6.10$) than rural counties. Additionally, for every 1-unit increase in the number of available Section 8 housing units (per 100k people) in urban counties, there is an average decrease of 0.01% ($(e^{0.0002-0.0003} - 1) \times 100 \approx -0.01$) in the average total jail population rate.
+
+5. Counties in the Capital economic region have an average total jail population rate that is 49.77% higher ($(e^{0.4039} - 1) \times 100 \approx 49.77$) than the Bay Area.
+
+6. Counties in the Central Coast economic region have an average total jail population rate that is 2.28% higher ($(e^{0.0225} - 1) \times 100 \approx 2.28$) than the Bay Area.
+
+7. Counties in the Central San Joaquin economic region have an average total jail population rate that is 81.50% higher ($(e^{0.5961} - 1) \times 100 \approx 81.50$) than the Bay Area.
+
+8. Counties in the Inland SoCal economic region have an average total jail population rate that is 38.22% higher ($(e^{0.3237} - 1) \times 100 \approx 38.22$) than the Bay Area.
+
+9. Counties in the North State economic region have an average total jail population rate that is 39.28% higher ($(e^{0.3313} - 1) \times 100 \approx 39.28$) than the Bay Area.
+
+10. Counties in the Northern San Joaquin economic region have an average total jail population rate that is 13.66% higher ($(e^{0.1280} - 1) \times 100 \approx 13.66$) than the Bay Area.
+
+11. Counties in the Redwood economic region have an average total jail population rate that is 60.03% higher ($(e^{0.4702} - 1) \times 100 \approx 60.03$) than the Bay Area.
+
+12. Counties in the Sierra economic region have an average total jail population rate that is 29.65% higher ($(e^{0.2597} - 1) \times 100 \approx 29.65$) than the Bay Area.
+
+13. The counties grouped from the economic regions with only one county in them have an average total jail population rate that is 18.26% higher ($(e^{0.1677} - 1) \times 100 \approx 18.26$) than the Bay Area.
+
+14. Counties in the Southern Border economic region have an average total jail population rate that is 22.97% higher ($(e^{0.2068} - 1) \times 100 \approx 22.97$) than the Bay Area.
+
+@fig-model-resid shows the residuals from the model. We can see that there is some fanning as the predicted values increase, implying non-constant variance.
+
+Due to the small sample size, I bootstrapped the model with `set.seed(385)` with 1000 repetitions. The tibble below shows the derived 95% confidence intervals.
+
+```{r}
+#| label: bootstrap
+
+set.seed(385)
+
+analysis_boots <- afford_grouped_log |>
+  specify(log_total_jail_pop_rate ~ available_unit_rate * urbanicity + econ_region_grouped) |>
+  generate(reps = 1000, type = "bootstrap") |>
+  fit()
+
+observed_fit <- afford_grouped_log |>
+  specify(log_total_jail_pop_rate ~ available_unit_rate * urbanicity + econ_region_grouped) |>
+  fit()
+
+boots_ci <- get_confidence_interval(
+  analysis_boots,
+  point_estimate = observed_fit,
+  level = 0.95,
+  type = "percentile"
+)
+
+boots_ci
+```
 
 # Conclusion
+
+The only variable without 0 in its confidence interval was `econ_region_grouped`, and only for the regions Capital, North State, Redwood, and Southern Border when compared against the Bay Area region. This implies there is not enough evidence to suggest that the available Section 8 housing unit rate has a statistically significant effect on the average total jail population rate, controlling for urbanicity. Similarly, there is not enough evidence to suggest that the urbanicity of a county has a statistically significant effect on on the average total jail population rate.
+
+Because their intervals do not include zero, we can claim the following with 95% confidence when comparing against a county in the Bay Area:
+
+1. For counties in the Capital region, the average total jail population rate is between 19.12% ($(e^{0.175} - 1) \times 100 \approx 19.12$) to 86.82% ($(e^{0.625} - 1) \times 100 \approx 86.82$) higher.
+
+2. For counties in the North State region, the average total jail population rate is between 4.56% ($(e^{0.0446} - 1) \times 100 \approx 4.56$) to 69.55% ($(e^{0.528} - 1) \times 100 \approx 69.55$) higher.
+
+3. For counties in the Redwood region, the average total jail population rate is between 12.86% ($(e^{0.121} - 1) \times 100 \approx 12.86$) to 131.41% ($(e^{0.839} - 1) \times 100 \approx 131.41$) higher.
+
+4. For counties in the Southern Border region, the average total jail population rate is between 1.68% ($(e^{0.0167} - 1) \times 100 \approx 1.68$) to 47.99% ($(e^{0.392} - 1) \times 100 \approx 47.99$) higher.
+
+Contradictory to the research question, not only is the availability of affordable housing not significantly associated with total jail population rates, it also, with the provided model, shows a positive association on average, rather than a negative association.
 
 # Recommendations
 

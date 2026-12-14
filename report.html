@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Elazar Vilensky Summerfeld">
-<meta name="dcterms.date" content="2026-12-13">
+<meta name="dcterms.date" content="2026-12-14">
 
 <title>Report: Affordability and Incarceration in California</title>
 <style>
@@ -128,7 +128,7 @@ window.Quarto = {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 13, 2026</p>
+      <p class="date">December 14, 2026</p>
     </div>
   </div>
   
@@ -196,29 +196,30 @@ window.Quarto = {
 <span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>afford[<span class="dv">41</span>, <span class="dv">8</span>] <span class="ot">&lt;-</span> <span class="st">"North State"</span> <span class="co"># filled in empty cell where it should not have been missing</span></span>
 <span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>afford_grouped_log <span class="ot">&lt;-</span> afford <span class="sc">|&gt;</span></span>
-<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>    <span class="at">econ_region_grouped =</span> <span class="fu">case_when</span>( <span class="co"># grouping single counties</span></span>
-<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>      econ_region <span class="sc">==</span> <span class="st">"Kern County"</span>        <span class="sc">~</span> <span class="st">"Single Counties"</span>,</span>
-<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>      econ_region <span class="sc">==</span> <span class="st">"Los Angeles County"</span> <span class="sc">~</span> <span class="st">"Single Counties"</span>,</span>
-<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>      econ_region <span class="sc">==</span> <span class="st">"Orange County"</span>      <span class="sc">~</span> <span class="st">"Single Counties"</span>,</span>
-<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span>                                <span class="sc">~</span> econ_region</span>
-<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a>      ),</span>
-<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a>    <span class="at">log_total_jail_pop_rate =</span> <span class="fu">log</span>(total_jail_pop_rate) <span class="co"># log-transform for outcome variable</span></span>
-<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a>    )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(available_unit_rate)) <span class="sc">|&gt;</span> <span class="co"># removed because the variable is used in modeling</span></span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>    <span class="at">econ_region_grouped =</span> <span class="fu">case_when</span>( <span class="co"># grouping single counties</span></span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>      econ_region <span class="sc">==</span> <span class="st">"Kern County"</span>        <span class="sc">~</span> <span class="st">"Single Counties"</span>,</span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>      econ_region <span class="sc">==</span> <span class="st">"Los Angeles County"</span> <span class="sc">~</span> <span class="st">"Single Counties"</span>,</span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>      econ_region <span class="sc">==</span> <span class="st">"Orange County"</span>      <span class="sc">~</span> <span class="st">"Single Counties"</span>,</span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span>                                <span class="sc">~</span> econ_region</span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a>      ),</span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a>    <span class="at">log_total_jail_pop_rate =</span> <span class="fu">log</span>(total_jail_pop_rate) <span class="co"># log-transform for outcome variable</span></span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a>    )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
-<section id="introduction" class="level1">
+<section id="intro" class="level1">
 <h1>Introduction</h1>
 <p>In theory, social welfare programs help mitigate crime and poverty. Assessing affordable housing’s affect on incarcerated population levels could potentially indicate an economic insurance against the costs surrounding jailing, court fees, regular imprisonment costs, and damages from crime. I expect to find that areas with more affordable housing will have lower incarceration rates. In particular, I will be investigating the county-level relationship between the availability of project-based Section 8 housing and the per-capita (one-hundred thousand) average jail population rate.</p>
 </section>
-<section id="data-source" class="level1">
+<section id="source" class="level1">
 <h1>Data Source</h1>
 <p>I collected my data from the Vera Incarceration and Inequality Public Data dataset (Vera Institute of Justice [Vera], 2025), the U.S. Department of Housing and Urban Development (HUD) Office of Policy Development and Research 2025 picture of subsidized households (Office of Policy Development and Research [HUD], 2026), and the county_complete dataset from the usdata R package (Çetinkaya-Rundel et al., 2024). Additionally, I created a Google Sheets document (<em>Econ regions</em>), using the economic regions classified by California’s Jobs First website (State of California, 2026).</p>
 <p>All of the datasets, other than <em>Econ regions</em>, are publicly available for download. For reproducibility, I used <code>write.csv()</code> to store <em>Econ regions</em> in my local repository’s data file as <code>ca_econ_regions</code>. The other datasets are <code>incarceration</code>, <code>hud_census_2019</code>, and <code>county_complete</code>, respectively.</p>
 <p>Vera sourced the <code>incarceration</code> data from Vera’s existing Incarceration Trends project. HUD collected data from agencies and landlords, which they then summarized. Data on the number of units available and units occupied are from HUD’s own administrative records. <code>county_complete</code> is compiled from various federal agencies’ data, including the US Census, the American Community Survey, and data distributed by the Bureau of Labor Statistics.</p>
 <p>In the <code>incarceration</code> dataset, each row represents a county in a given year, indicated by the <code>year</code> column, and includes all counties in the United States. The <code>hud_census_2019</code> dataset was downloaded with a filter on the year 2019 and the state California, so each row is exactly one county in California in 2019. Each row in <code>county_complete</code> is a county in the United States, and non-county-identifying variables (not <code>fips</code>, <code>state</code>, <code>name</code>) are identified by their year. <code>ca_econ_regions</code> was created so that each row was a county in California.</p>
-<section id="references" class="level2">
-<h2 class="anchored" data-anchor-id="references">References</h2>
+<section id="ref" class="level2">
+<h2 class="anchored" data-anchor-id="ref">References</h2>
 <p>Çetinkaya-Rundel, M., Diez, D., Dorazio, L. (2024). usdata: Data on the States and Counties of the United States. R package version 0.3.1.</p>
 <ul>
 <li><strong>Links:</strong>
@@ -241,7 +242,7 @@ window.Quarto = {
 </ul>
 </section>
 </section>
-<section id="data-preparation" class="level1">
+<section id="prep" class="level1">
 <h1>Data Preparation</h1>
 <p><code>incarceration</code> has 128507 observations and 164 variables, and <code>incarceration_managed</code> has 58 observations and 3 variables. <code>hud_census_2019</code> has 53 observations and 70 variables, and <code>hud_managed</code> has 52 observations and 4 variables. <code>county_complete</code> has 3142 observations and 188 variables, and <code>county_complete_managed</code> has 58 observations and 2 variables. <code>ca_econ_regions</code> has 58 observations and 2 variables. The final dataset for analysis, <code>afford</code>, has 58 observations and 10 variables.</p>
 <p><code>incarceration</code> was filtered to the year 2019 with counties only from California with <code>filter(year == 2019, state_abbr == "CA")</code>, and the variables <code>county_name</code>, <code>total_jail_pop_rate</code>, and <code>urbanicity</code> were selected. <code>urbanicity</code> was made into an ordered factor using <code>factor(ordered = TRUE)</code>.</p>
@@ -256,9 +257,9 @@ T = \bigg{\lfloor} \frac{100}{P}A \bigg{\rfloor}
 <p>Let <span class="math inline">\(T\)</span> be the number of total units in a county, <span class="math inline">\(A\)</span> be the number of available units in a county, <span class="math inline">\(N\)</span> be the population of the county, and <span class="math inline">\(R_T\)</span> and <span class="math inline">\(R_A\)</span> be the unit rates for <code>total_units</code> and <code>units_available</code>, respectively: <span class="math display">\[
 R_T = (100,000) \frac{T}{N}; \text{ } R_A = (100,000) \frac{A}{N}
 \]</span></p>
-<p>The specific steps and code can be seen here, under <strong>Read in Data</strong>: <a href="data_management.html">Data Management</a>.</p>
+<p>The specific steps and code can be seen here, under <strong>Read in Data</strong>: <a href="data_management.qmd">Data Management</a>.</p>
 <p>Missing data were taken care of in the visualization and modeling processes automatically, and NAs were already coded as NAs, so no changes needed to be made for missing data. The counties with relevant NA values are: San Francisco County, Trinity County, Del Norte County, Nevada County, Tehama County, Alpine County, Sierra County, and Mono County, bringing <code>afford</code>’s number of observations down to 50.</p>
-<p>I noticed an error in the column <code>econ_region</code>: San Francisco County and Tehema County were missing their regions, so I manually imputed them. This brings up the number of observations to 52, as those two counties were only missing <code>econ_region</code>. Additionally, I noticed that there were three counties that were standalone regions in <code>econ_region</code>: Kern County, Los Angeles County, and Orange County. During analysis, this resulted in some errors with missing slope coefficients. So, using <code>case_when()</code>, I relabeled the regions for those counties to “Single Counties”. Finally, after a log-transform that will be explained in <strong>Results</strong>, there was a final data frame constructed for analysis, <code>afford_grouped_log</code>, which has 58 observations (6 of which are ommitted due to missing values) and 12 variables.</p>
+<p>I noticed an error in the column <code>econ_region</code>: San Francisco County and Tehema County were missing their regions, so I manually imputed them. This brings up the number of observations to 52, as those two counties were only missing <code>econ_region</code>. Additionally, I noticed that there were three counties that were standalone regions in <code>econ_region</code>: Kern County, Los Angeles County, and Orange County. During analysis, this resulted in some errors with missing slope coefficients. So, using <code>case_when()</code>, I relabeled the regions for those counties to “Single Counties”. Finally, after a log-transform that will be explained in <a href="#results">Results</a>, there was a final data frame constructed for analysis, <code>afford_grouped_log</code>, which has 52 observations (6 of which are ommitted due to missing values) and 12 variables. This data frame also was filtered so that rows with <code>available_unit_rate</code> missing were removed.</p>
 <p>To summarize the final variables that will be used in this project, we have:</p>
 <ol type="1">
 <li><p><code>total_jail_pop_rate</code> (Vera, 2025): continuous; the average daily total county jail population per day, per 100k people.</p></li>
@@ -268,7 +269,7 @@ R_T = (100,000) \frac{T}{N}; \text{ } R_A = (100,000) \frac{A}{N}
 <li><p><code>econ_region_grouped</code> (State of California, 2026): nominal; originally <code>econ_regions</code>, this mutated variable describes the State of California’s Jobs First economic region interpretation of California’s counties. Kern County, Los Angeles County, and Orange County are grouped under “Single Counties”.</p></li>
 </ol>
 </section>
-<section id="analysis-methods" class="level1">
+<section id="methods" class="level1">
 <h1>Analysis Methods</h1>
 <p>Recalling that the research question is comparing available affordable housing to jail population rates, <a href="#fig-initial-scatterplot" class="quarto-xref">Figure&nbsp;1</a> was used to first assess a possible linear relationship.</p>
 <div class="cell fig-cap-location-top">
@@ -333,26 +334,27 @@ Figure&nbsp;2: Available units and total jail population rate, colored by urbani
 <h1>Results</h1>
 <section id="variable-summaries" class="level2">
 <h2 class="anchored" data-anchor-id="variable-summaries">Variable Summaries</h2>
-<p>In <a href="#tbl-summary" class="quarto-xref">Table&nbsp;1</a>, the unknowns reflect the missing data discussed in the <strong>Data Preparation</strong> section. Continuous variables <code>total_jail_pop_rate</code> (“Total Jail Population (Per 100k)”) and <code>available_unit_rate</code> (“Available Section 8 Units (Per 100k)”) show their mean value alongside their standard devations, and the categorical variables, <code>econ_region_grouped</code> (“California Economic Regions”) and <code>urbanicity</code> (“Urbanicity”), show the counts and the percent proportion of the dataset.</p>
+<p>In <a href="#tbl-summary" class="quarto-xref">Table&nbsp;1</a>, the reduced observations from 58 to 52 reflect the missing data discussed in <a href="#prep">Data Preparation</a>. Continuous variables <code>log_total_jail_pop_rate</code> (“Log-Transformed Jail Population (Per 100k)”), <code>total_jail_pop_rate</code> (“Total Jail Population (Per 100k)”) and <code>available_unit_rate</code> (“Available Section 8 Units (Per 100k)”) show their mean value alongside their standard devations, and the categorical variables, <code>econ_region_grouped</code> (“California Economic Regions”) and <code>urbanicity</code> (“Urbanicity”), show the counts and the percent proportion of the dataset.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>afford_grouped_log <span class="sc">|&gt;</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tbl_summary</span>(</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">label =</span> <span class="fu">list</span>(</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>      <span class="at">total_jail_pop_rate =</span> <span class="st">"Total Jail Population (Per 100k)"</span>,</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>      <span class="at">total_unit_rate     =</span> <span class="st">"Total Section 8 Units (Per 100k)"</span>,</span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>      <span class="at">available_unit_rate =</span> <span class="st">"Available Section 8 Units (Per 100k)"</span>,</span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>      <span class="at">econ_region_grouped =</span> <span class="st">"California Economic Regions"</span>,</span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>      <span class="at">urbanicity          =</span> <span class="st">"Urbanicity"</span></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    ),</span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">include =</span> <span class="fu">c</span>(total_jail_pop_rate, total_unit_rate,</span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>                available_unit_rate, econ_region_grouped, urbanicity),</span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">statistic =</span> <span class="fu">list</span>(</span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>      <span class="fu">all_continuous</span>() <span class="sc">~</span> <span class="st">"{median}, {mean} ({sd})"</span>, <span class="co"># added median and mean for comparison</span></span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>      <span class="fu">all_categorical</span>() <span class="sc">~</span> <span class="st">"{n} ({p}%)"</span></span>
-<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>      )</span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>      <span class="at">log_total_jail_pop_rate =</span> <span class="st">"Log-Transformed Jail Population (Per 100k)"</span>,</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>      <span class="at">total_jail_pop_rate     =</span> <span class="st">"Total Jail Population (Per 100k)"</span>,</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>      <span class="at">total_unit_rate         =</span> <span class="st">"Total Section 8 Units (Per 100k)"</span>,</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>      <span class="at">available_unit_rate     =</span> <span class="st">"Available Section 8 Units (Per 100k)"</span>,</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>      <span class="at">econ_region_grouped     =</span> <span class="st">"California Economic Regions"</span>,</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>      <span class="at">urbanicity              =</span> <span class="st">"Urbanicity"</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">include =</span> <span class="fu">c</span>(log_total_jail_pop_rate, total_jail_pop_rate, total_unit_rate,</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>                available_unit_rate, econ_region_grouped, urbanicity),</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">statistic =</span> <span class="fu">list</span>(</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>      <span class="fu">all_continuous</span>() <span class="sc">~</span> <span class="st">"{median}, {mean} ({sd})"</span>, <span class="co"># added median and mean for comparison</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>      <span class="fu">all_categorical</span>() <span class="sc">~</span> <span class="st">"{n} ({p}%)"</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>      )</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div id="tbl-summary" class="cell quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
@@ -361,23 +363,23 @@ Table&nbsp;1: Key variables summary
 </figcaption>
 <div aria-describedby="tbl-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
-<div id="jgvcoaziqh" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#jgvcoaziqh table {
+<div id="yevsvhnxza" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#yevsvhnxza table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#jgvcoaziqh thead, #jgvcoaziqh tbody, #jgvcoaziqh tfoot, #jgvcoaziqh tr, #jgvcoaziqh td, #jgvcoaziqh th {
+#yevsvhnxza thead, #yevsvhnxza tbody, #yevsvhnxza tfoot, #yevsvhnxza tr, #yevsvhnxza td, #yevsvhnxza th {
   border-style: none;
 }
 
-#jgvcoaziqh p {
+#yevsvhnxza p {
   margin: 0;
   padding: 0;
 }
 
-#jgvcoaziqh .gt_table {
+#yevsvhnxza .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -403,12 +405,12 @@ Table&nbsp;1: Key variables summary
   border-left-color: #D3D3D3;
 }
 
-#jgvcoaziqh .gt_caption {
+#yevsvhnxza .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#jgvcoaziqh .gt_title {
+#yevsvhnxza .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -420,7 +422,7 @@ Table&nbsp;1: Key variables summary
   border-bottom-width: 0;
 }
 
-#jgvcoaziqh .gt_subtitle {
+#yevsvhnxza .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -432,7 +434,7 @@ Table&nbsp;1: Key variables summary
   border-top-width: 0;
 }
 
-#jgvcoaziqh .gt_heading {
+#yevsvhnxza .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -444,13 +446,13 @@ Table&nbsp;1: Key variables summary
   border-right-color: #D3D3D3;
 }
 
-#jgvcoaziqh .gt_bottom_border {
+#yevsvhnxza .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#jgvcoaziqh .gt_col_headings {
+#yevsvhnxza .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -465,7 +467,7 @@ Table&nbsp;1: Key variables summary
   border-right-color: #D3D3D3;
 }
 
-#jgvcoaziqh .gt_col_heading {
+#yevsvhnxza .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -485,7 +487,7 @@ Table&nbsp;1: Key variables summary
   overflow-x: hidden;
 }
 
-#jgvcoaziqh .gt_column_spanner_outer {
+#yevsvhnxza .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -497,15 +499,15 @@ Table&nbsp;1: Key variables summary
   padding-right: 4px;
 }
 
-#jgvcoaziqh .gt_column_spanner_outer:first-child {
+#yevsvhnxza .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#jgvcoaziqh .gt_column_spanner_outer:last-child {
+#yevsvhnxza .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#jgvcoaziqh .gt_column_spanner {
+#yevsvhnxza .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -517,11 +519,11 @@ Table&nbsp;1: Key variables summary
   width: 100%;
 }
 
-#jgvcoaziqh .gt_spanner_row {
+#yevsvhnxza .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#jgvcoaziqh .gt_group_heading {
+#yevsvhnxza .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -547,7 +549,7 @@ Table&nbsp;1: Key variables summary
   text-align: left;
 }
 
-#jgvcoaziqh .gt_empty_group_heading {
+#yevsvhnxza .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -562,15 +564,15 @@ Table&nbsp;1: Key variables summary
   vertical-align: middle;
 }
 
-#jgvcoaziqh .gt_from_md > :first-child {
+#yevsvhnxza .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#jgvcoaziqh .gt_from_md > :last-child {
+#yevsvhnxza .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#jgvcoaziqh .gt_row {
+#yevsvhnxza .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -589,7 +591,7 @@ Table&nbsp;1: Key variables summary
   overflow-x: hidden;
 }
 
-#jgvcoaziqh .gt_stub {
+#yevsvhnxza .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -602,7 +604,7 @@ Table&nbsp;1: Key variables summary
   padding-right: 5px;
 }
 
-#jgvcoaziqh .gt_stub_row_group {
+#yevsvhnxza .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -616,15 +618,15 @@ Table&nbsp;1: Key variables summary
   vertical-align: top;
 }
 
-#jgvcoaziqh .gt_row_group_first td {
+#yevsvhnxza .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#jgvcoaziqh .gt_row_group_first th {
+#yevsvhnxza .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#jgvcoaziqh .gt_summary_row {
+#yevsvhnxza .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -634,16 +636,16 @@ Table&nbsp;1: Key variables summary
   padding-right: 5px;
 }
 
-#jgvcoaziqh .gt_first_summary_row {
+#yevsvhnxza .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#jgvcoaziqh .gt_first_summary_row.thick {
+#yevsvhnxza .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#jgvcoaziqh .gt_last_summary_row {
+#yevsvhnxza .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -653,7 +655,7 @@ Table&nbsp;1: Key variables summary
   border-bottom-color: #D3D3D3;
 }
 
-#jgvcoaziqh .gt_grand_summary_row {
+#yevsvhnxza .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -663,7 +665,7 @@ Table&nbsp;1: Key variables summary
   padding-right: 5px;
 }
 
-#jgvcoaziqh .gt_first_grand_summary_row {
+#yevsvhnxza .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -673,7 +675,7 @@ Table&nbsp;1: Key variables summary
   border-top-color: #D3D3D3;
 }
 
-#jgvcoaziqh .gt_last_grand_summary_row_top {
+#yevsvhnxza .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -683,11 +685,11 @@ Table&nbsp;1: Key variables summary
   border-bottom-color: #D3D3D3;
 }
 
-#jgvcoaziqh .gt_striped {
+#yevsvhnxza .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#jgvcoaziqh .gt_table_body {
+#yevsvhnxza .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -696,7 +698,7 @@ Table&nbsp;1: Key variables summary
   border-bottom-color: #D3D3D3;
 }
 
-#jgvcoaziqh .gt_footnotes {
+#yevsvhnxza .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -710,7 +712,7 @@ Table&nbsp;1: Key variables summary
   border-right-color: #D3D3D3;
 }
 
-#jgvcoaziqh .gt_footnote {
+#yevsvhnxza .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -719,7 +721,7 @@ Table&nbsp;1: Key variables summary
   padding-right: 5px;
 }
 
-#jgvcoaziqh .gt_sourcenotes {
+#yevsvhnxza .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -733,7 +735,7 @@ Table&nbsp;1: Key variables summary
   border-right-color: #D3D3D3;
 }
 
-#jgvcoaziqh .gt_sourcenote {
+#yevsvhnxza .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -741,72 +743,72 @@ Table&nbsp;1: Key variables summary
   padding-right: 5px;
 }
 
-#jgvcoaziqh .gt_left {
+#yevsvhnxza .gt_left {
   text-align: left;
 }
 
-#jgvcoaziqh .gt_center {
+#yevsvhnxza .gt_center {
   text-align: center;
 }
 
-#jgvcoaziqh .gt_right {
+#yevsvhnxza .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#jgvcoaziqh .gt_font_normal {
+#yevsvhnxza .gt_font_normal {
   font-weight: normal;
 }
 
-#jgvcoaziqh .gt_font_bold {
+#yevsvhnxza .gt_font_bold {
   font-weight: bold;
 }
 
-#jgvcoaziqh .gt_font_italic {
+#yevsvhnxza .gt_font_italic {
   font-style: italic;
 }
 
-#jgvcoaziqh .gt_super {
+#yevsvhnxza .gt_super {
   font-size: 65%;
 }
 
-#jgvcoaziqh .gt_footnote_marks {
+#yevsvhnxza .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#jgvcoaziqh .gt_asterisk {
+#yevsvhnxza .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#jgvcoaziqh .gt_indent_1 {
+#yevsvhnxza .gt_indent_1 {
   text-indent: 5px;
 }
 
-#jgvcoaziqh .gt_indent_2 {
+#yevsvhnxza .gt_indent_2 {
   text-indent: 10px;
 }
 
-#jgvcoaziqh .gt_indent_3 {
+#yevsvhnxza .gt_indent_3 {
   text-indent: 15px;
 }
 
-#jgvcoaziqh .gt_indent_4 {
+#yevsvhnxza .gt_indent_4 {
   text-indent: 20px;
 }
 
-#jgvcoaziqh .gt_indent_5 {
+#yevsvhnxza .gt_indent_5 {
   text-indent: 25px;
 }
 
-#jgvcoaziqh .katex-display {
+#yevsvhnxza .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#jgvcoaziqh div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#yevsvhnxza div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -819,33 +821,25 @@ Table&nbsp;1: Key variables summary
 <thead>
 <tr class="gt_col_headings header">
 <th id="label" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col"><strong>Characteristic</strong></th>
-<th id="stat_0" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>N = 58</strong><span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span></th>
+<th id="stat_0" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>N = 52</strong><span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span></th>
 </tr>
 </thead>
 <tbody class="gt_table_body">
 <tr class="odd">
-<td class="gt_row gt_left" headers="label">Total Jail Population (Per 100k)</td>
-<td class="gt_row gt_center" headers="stat_0">336, 373 (138)</td>
+<td class="gt_row gt_left" headers="label">Log-Transformed Jail Population (Per 100k)</td>
+<td class="gt_row gt_center" headers="stat_0">5.81, 5.84 (0.36)</td>
 </tr>
 <tr class="even">
-<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Unknown</td>
-<td class="gt_row gt_center" headers="stat_0">2</td>
+<td class="gt_row gt_left" headers="label">Total Jail Population (Per 100k)</td>
+<td class="gt_row gt_center" headers="stat_0">335, 367 (138)</td>
 </tr>
 <tr class="odd">
 <td class="gt_row gt_left" headers="label">Total Section 8 Units (Per 100k)</td>
 <td class="gt_row gt_center" headers="stat_0">238, 275 (232)</td>
 </tr>
 <tr class="even">
-<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Unknown</td>
-<td class="gt_row gt_center" headers="stat_0">6</td>
-</tr>
-<tr class="odd">
 <td class="gt_row gt_left" headers="label">Available Section 8 Units (Per 100k)</td>
 <td class="gt_row gt_center" headers="stat_0">216, 263 (211)</td>
-</tr>
-<tr class="even">
-<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Unknown</td>
-<td class="gt_row gt_center" headers="stat_0">6</td>
 </tr>
 <tr class="odd">
 <td class="gt_row gt_left" headers="label">California Economic Regions</td>
@@ -854,47 +848,47 @@ Table&nbsp;1: Key variables summary
 </tr>
 <tr class="even">
 <td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Bay Area</td>
-<td class="gt_row gt_center" headers="stat_0">9 (16%)</td>
+<td class="gt_row gt_center" headers="stat_0">9 (17%)</td>
 </tr>
 <tr class="odd">
 <td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Capital</td>
-<td class="gt_row gt_center" headers="stat_0">8 (14%)</td>
+<td class="gt_row gt_center" headers="stat_0">7 (13%)</td>
 </tr>
 <tr class="even">
 <td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Central Coast</td>
-<td class="gt_row gt_center" headers="stat_0">6 (10%)</td>
+<td class="gt_row gt_center" headers="stat_0">6 (12%)</td>
 </tr>
 <tr class="odd">
 <td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Central San Joaquin</td>
-<td class="gt_row gt_center" headers="stat_0">4 (6.9%)</td>
+<td class="gt_row gt_center" headers="stat_0">4 (7.7%)</td>
 </tr>
 <tr class="even">
 <td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Inland SoCal</td>
-<td class="gt_row gt_center" headers="stat_0">2 (3.4%)</td>
+<td class="gt_row gt_center" headers="stat_0">2 (3.8%)</td>
 </tr>
 <tr class="odd">
 <td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;North State</td>
-<td class="gt_row gt_center" headers="stat_0">10 (17%)</td>
+<td class="gt_row gt_center" headers="stat_0">8 (15%)</td>
 </tr>
 <tr class="even">
 <td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Northern San Joaquin</td>
-<td class="gt_row gt_center" headers="stat_0">3 (5.2%)</td>
+<td class="gt_row gt_center" headers="stat_0">3 (5.8%)</td>
 </tr>
 <tr class="odd">
 <td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Redwood</td>
-<td class="gt_row gt_center" headers="stat_0">4 (6.9%)</td>
+<td class="gt_row gt_center" headers="stat_0">3 (5.8%)</td>
 </tr>
 <tr class="even">
 <td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Sierra</td>
-<td class="gt_row gt_center" headers="stat_0">7 (12%)</td>
+<td class="gt_row gt_center" headers="stat_0">5 (9.6%)</td>
 </tr>
 <tr class="odd">
 <td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Single Counties</td>
-<td class="gt_row gt_center" headers="stat_0">3 (5.2%)</td>
+<td class="gt_row gt_center" headers="stat_0">3 (5.8%)</td>
 </tr>
 <tr class="even">
 <td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Southern Border</td>
-<td class="gt_row gt_center" headers="stat_0">2 (3.4%)</td>
+<td class="gt_row gt_center" headers="stat_0">2 (3.8%)</td>
 </tr>
 <tr class="odd">
 <td class="gt_row gt_left" headers="label">Urbanicity</td>
@@ -903,19 +897,19 @@ Table&nbsp;1: Key variables summary
 </tr>
 <tr class="even">
 <td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;rural</td>
-<td class="gt_row gt_center" headers="stat_0">21 (36%)</td>
+<td class="gt_row gt_center" headers="stat_0">15 (29%)</td>
 </tr>
 <tr class="odd">
 <td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;small/mid</td>
-<td class="gt_row gt_center" headers="stat_0">21 (36%)</td>
+<td class="gt_row gt_center" headers="stat_0">21 (40%)</td>
 </tr>
 <tr class="even">
 <td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;suburban</td>
-<td class="gt_row gt_center" headers="stat_0">8 (14%)</td>
+<td class="gt_row gt_center" headers="stat_0">8 (15%)</td>
 </tr>
 <tr class="odd">
 <td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;urban</td>
-<td class="gt_row gt_center" headers="stat_0">8 (14%)</td>
+<td class="gt_row gt_center" headers="stat_0">8 (15%)</td>
 </tr>
 </tbody><tfoot>
 <tr class="gt_footnotes odd">
@@ -939,29 +933,27 @@ Table&nbsp;1: Key variables summary
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>med_log_rate   <span class="ot">&lt;-</span> <span class="fu">median</span>(afford_grouped_log<span class="sc">$</span>log_total_jail_pop_rate, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>afford_grouped_log <span class="sc">|&gt;</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(available_unit_rate)) <span class="sc">|&gt;</span> <span class="co"># removed missing from available_unit_rate because it was used in modeling, so did not want to show it here</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> total_jail_pop_rate)) <span class="sc">+</span></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="dv">60</span>) <span class="sc">+</span></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="fu">aes</span>(<span class="at">xintercept =</span> mean_jail_rate), <span class="at">colour =</span> <span class="st">"darkblue"</span>) <span class="sc">+</span></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="fu">aes</span>(<span class="at">xintercept =</span> med_jail_rate), <span class="at">colour =</span> <span class="st">"red"</span>) <span class="sc">+</span></span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="cn">NULL</span>,</span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Frequency"</span></span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position=</span><span class="st">"none"</span>)</span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>afford_grouped_log <span class="sc">|&gt;</span></span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(available_unit_rate)) <span class="sc">|&gt;</span> <span class="co"># removed missing from available_unit_rate because it was used in modeling, so did not want to show it here</span></span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> log_total_jail_pop_rate)) <span class="sc">+</span></span>
-<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="fl">0.15</span>) <span class="sc">+</span></span>
-<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="fu">aes</span>(<span class="at">xintercept =</span> mean_log_rate), <span class="at">colour =</span> <span class="st">"darkblue"</span>) <span class="sc">+</span></span>
-<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="fu">aes</span>(<span class="at">xintercept =</span> med_log_rate), <span class="at">colour =</span> <span class="st">"red"</span>) <span class="sc">+</span></span>
-<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
-<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="cn">NULL</span>,</span>
-<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Frequency"</span></span>
-<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> total_jail_pop_rate)) <span class="sc">+</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="dv">60</span>) <span class="sc">+</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="fu">aes</span>(<span class="at">xintercept =</span> mean_jail_rate), <span class="at">colour =</span> <span class="st">"darkblue"</span>) <span class="sc">+</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="fu">aes</span>(<span class="at">xintercept =</span> med_jail_rate), <span class="at">colour =</span> <span class="st">"red"</span>) <span class="sc">+</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="cn">NULL</span>,</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Frequency"</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position=</span><span class="st">"none"</span>)</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>afford_grouped_log <span class="sc">|&gt;</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> log_total_jail_pop_rate)) <span class="sc">+</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="fl">0.15</span>) <span class="sc">+</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="fu">aes</span>(<span class="at">xintercept =</span> mean_log_rate), <span class="at">colour =</span> <span class="st">"darkblue"</span>) <span class="sc">+</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="fu">aes</span>(<span class="at">xintercept =</span> med_log_rate), <span class="at">colour =</span> <span class="st">"red"</span>) <span class="sc">+</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="cn">NULL</span>,</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Frequency"</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div id="fig-total-jail-pop-hist" class="quarto-layout-panel">
 <figure class="quarto-float quarto-float-fig figure">
@@ -989,7 +981,7 @@ Figure&nbsp;3: Outcome variable histograms
 <img src="report_files/figure-html/fig-total-jail-pop-hist-2.png" class="img-fluid figure-img" data-ref-parent="fig-total-jail-pop-hist" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-total-jail-pop-hist-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-(b) log-transformed total jail population rate
+(b) log-transformed jail population rate
 </figcaption>
 </figure>
 </div>
@@ -998,7 +990,7 @@ Figure&nbsp;3: Outcome variable histograms
 </div>
 </figure>
 </div>
-<p><a href="#fig-total-jail-pop-hist" class="quarto-xref">Figure&nbsp;3</a> displays histograms of <code>total_jail_pop_rate</code> (<a href="#fig-total-jail-pop-hist-1" class="quarto-xref">Figure&nbsp;3 (a)</a>) and <code>log(total_jail_pop_rate)</code> (<a href="#fig-total-jail-pop-hist-2" class="quarto-xref">Figure&nbsp;3 (b)</a>), where the blue line is the mean, and the red line is the median. Observations where <code>available_unit_rate</code> was missing were omitted. The former shows a right-skew, and the latter is more normally distributed. However, since both plots have higher means than medians, both display at least slight right-skew. For my analysis, we ended up using <code>log(total_jail_pop_rate)</code> as our dependent variable.</p>
+<p><a href="#fig-total-jail-pop-hist" class="quarto-xref">Figure&nbsp;3</a> displays histograms of <code>total_jail_pop_rate</code> (<a href="#fig-total-jail-pop-hist-1" class="quarto-xref">Figure&nbsp;3 (a)</a>) and <code>log(total_jail_pop_rate)</code> (<a href="#fig-total-jail-pop-hist-2" class="quarto-xref">Figure&nbsp;3 (b)</a>), where the blue line is the mean, and the red line is the median. Observations where <code>available_unit_rate</code> was missing were omitted. The former shows a right-skew, and the latter is more normally distributed. However, since both plots have higher means than medians, both display at least slight right-skew. For my analysis, I ended up using <code>log(total_jail_pop_rate)</code> as the dependent variable.</p>
 <details class="code-fold">
 <summary>Code</summary>
 <div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>mean_unit_rate        <span class="ot">&lt;-</span> <span class="fu">mean</span>(afford_grouped_log<span class="sc">$</span>total_unit_rate, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
@@ -1007,29 +999,27 @@ Figure&nbsp;3: Outcome variable histograms
 <span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>med_unit_avail_rate   <span class="ot">&lt;-</span> <span class="fu">median</span>(afford_grouped_log<span class="sc">$</span>available_unit_rate, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>afford_grouped_log <span class="sc">|&gt;</span></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(available_unit_rate)) <span class="sc">|&gt;</span> <span class="co"># removed missing from available_unit_rate because it was used in modeling, so did not want to show it here</span></span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> total_unit_rate)) <span class="sc">+</span></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>() <span class="sc">+</span></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="fu">aes</span>(<span class="at">xintercept =</span> mean_unit_rate), <span class="at">colour =</span> <span class="st">"darkblue"</span>) <span class="sc">+</span></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="fu">aes</span>(<span class="at">xintercept =</span> med_unit_rate), <span class="at">colour =</span> <span class="st">"red"</span>) <span class="sc">+</span></span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="cn">NULL</span>,</span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Frequency"</span></span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position=</span><span class="st">"none"</span>)</span>
-<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>afford_grouped_log <span class="sc">|&gt;</span></span>
-<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(available_unit_rate)) <span class="sc">|&gt;</span> <span class="co"># removed missing from available_unit_rate because it was used in modeling, so did not want to show it here</span></span>
-<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> available_unit_rate)) <span class="sc">+</span></span>
-<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>() <span class="sc">+</span></span>
-<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="fu">aes</span>(<span class="at">xintercept =</span> mean_unit_avail_rate), <span class="at">colour =</span> <span class="st">"darkblue"</span>) <span class="sc">+</span></span>
-<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="fu">aes</span>(<span class="at">xintercept =</span> med_unit_avail_rate), <span class="at">colour =</span> <span class="st">"red"</span>) <span class="sc">+</span></span>
-<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
-<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="cn">NULL</span>,</span>
-<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Frequency"</span></span>
-<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> total_unit_rate)) <span class="sc">+</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>() <span class="sc">+</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="fu">aes</span>(<span class="at">xintercept =</span> mean_unit_rate), <span class="at">colour =</span> <span class="st">"darkblue"</span>) <span class="sc">+</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="fu">aes</span>(<span class="at">xintercept =</span> med_unit_rate), <span class="at">colour =</span> <span class="st">"red"</span>) <span class="sc">+</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="cn">NULL</span>,</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Frequency"</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position=</span><span class="st">"none"</span>)</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>afford_grouped_log <span class="sc">|&gt;</span></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> available_unit_rate)) <span class="sc">+</span></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>() <span class="sc">+</span></span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="fu">aes</span>(<span class="at">xintercept =</span> mean_unit_avail_rate), <span class="at">colour =</span> <span class="st">"darkblue"</span>) <span class="sc">+</span></span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="fu">aes</span>(<span class="at">xintercept =</span> med_unit_avail_rate), <span class="at">colour =</span> <span class="st">"red"</span>) <span class="sc">+</span></span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="cn">NULL</span>,</span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Frequency"</span></span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div id="fig-other-histograms" class="quarto-layout-panel">
 <figure class="quarto-float quarto-float-fig figure">
@@ -1067,26 +1057,83 @@ Figure&nbsp;4: Section 8 unit rates, total and available
 </figure>
 </div>
 <p><a href="#fig-other-histograms" class="quarto-xref">Figure&nbsp;4</a> displays histograms of <code>total_unit_rate</code> (<a href="#fig-other-histograms-1" class="quarto-xref">Figure&nbsp;4 (a)</a>) and <code>available_unit_rate</code> (<a href="#fig-other-histograms-2" class="quarto-xref">Figure&nbsp;4 (b)</a>), where the blue line is the mean, and the red line is the median. Observations where <code>available_unit_rate</code> was missing were omitted. Both show clear right-skew, as supported by their means being higher than their medians.</p>
+<p><a href="#fig-urbanicity-bar" class="quarto-xref">Figure&nbsp;5</a> displays the frequency of counties in each of the regions defined by <code>urbanicity</code>. <a href="#fig-econ-region-bar" class="quarto-xref">Figure&nbsp;6</a> does the same for California’s economic regions, defined by <code>econ_region_grouped</code>.</p>
 <div class="cell fig-cap-location-top">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="sourceCode cell-code" id="cb7" data-cap-location="top"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>afford_grouped_log <span class="sc">|&gt;</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(available_unit_rate)) <span class="sc">|&gt;</span> <span class="co"># removed missing from available_unit_rate because it was used in modeling, so did not want to show it here</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> urbanicity, </span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> log_total_jail_pop_rate)) <span class="sc">+</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>() <span class="sc">+</span></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="cn">NULL</span>,</span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Urbanicity"</span></span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> urbanicity, <span class="at">fill =</span> urbanicity)) <span class="sc">+</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_bar</span>() <span class="sc">+</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_viridis_d</span>() <span class="sc">+</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>) <span class="sc">+</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Urbanicity"</span>,</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Frequency"</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-urbanicity-bar" class="quarto-float quarto-figure quarto-figure-center anchored" data-cap-location="top">
+<figure class="quarto-float quarto-float-fig figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-fig" id="fig-urbanicity-bar-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: County frequency by urbanicity
+</figcaption>
+<div aria-describedby="fig-urbanicity-bar-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="report_files/figure-html/fig-urbanicity-bar-1.png" class="img-fluid figure-img" width="672">
+</div>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell fig-cap-location-top">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb8" data-cap-location="top"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>afford_grouped_log <span class="sc">|&gt;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="fu">fct_infreq</span>(econ_region_grouped), <span class="co"># fct_infreq orders by number of observations</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">fill =</span> <span class="fu">fct_infreq</span>(econ_region_grouped)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    )) <span class="sc">+</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_bar</span>() <span class="sc">+</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_viridis_d</span>() <span class="sc">+</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>) <span class="sc">+</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Economic Region"</span>,</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Frequency"</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-econ-region-bar" class="quarto-float quarto-figure quarto-figure-center anchored" data-cap-location="top">
+<figure class="quarto-float quarto-float-fig figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-fig" id="fig-econ-region-bar-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6: County frequency by economic region
+</figcaption>
+<div aria-describedby="fig-econ-region-bar-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="report_files/figure-html/fig-econ-region-bar-1.png" class="img-fluid figure-img" width="672">
+</div>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell fig-cap-location-top">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb9" data-cap-location="top"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>afford_grouped_log <span class="sc">|&gt;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> urbanicity, </span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> log_total_jail_pop_rate)) <span class="sc">+</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>() <span class="sc">+</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="cn">NULL</span>,</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Urbanicity"</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
 <div id="fig-urbanicity" class="quarto-float quarto-figure quarto-figure-center anchored" data-cap-location="top">
 <figure class="quarto-float quarto-float-fig figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-fig" id="fig-urbanicity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;5: log-transformed total jail population rate by urbanicity
+Figure&nbsp;7: log-transformed jail population rate by urbanicity
 </figcaption>
 <div aria-describedby="fig-urbanicity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="report_files/figure-html/fig-urbanicity-1.png" class="img-fluid figure-img" width="672">
@@ -1098,23 +1145,22 @@ Figure&nbsp;5: log-transformed total jail population rate by urbanicity
 <div class="cell fig-cap-location-top">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb8" data-cap-location="top"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>afford_grouped_log <span class="sc">|&gt;</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(available_unit_rate)) <span class="sc">|&gt;</span> <span class="co"># removed missing from available_unit_rate because it was used in modeling, so did not want to show it here</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(</span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="fu">fct_reorder</span>(econ_region_grouped, total_jail_pop_rate), </span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> log_total_jail_pop_rate)) <span class="sc">+</span></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>() <span class="sc">+</span></span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="cn">NULL</span>,</span>
-<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"California economic regions, grouped"</span></span>
-<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb10" data-cap-location="top"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>afford_grouped_log <span class="sc">|&gt;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="fu">fct_reorder</span>(econ_region_grouped, total_jail_pop_rate), </span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> log_total_jail_pop_rate)) <span class="sc">+</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>() <span class="sc">+</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="cn">NULL</span>,</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"California economic regions, grouped"</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
 <div id="fig-econ-region" class="quarto-float quarto-figure quarto-figure-center anchored" data-cap-location="top">
 <figure class="quarto-float quarto-float-fig figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-fig" id="fig-econ-region-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;6: log-transformed total jail population rate by economic region
+Figure&nbsp;8: log-transformed jail population rate by economic region
 </figcaption>
 <div aria-describedby="fig-econ-region-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="report_files/figure-html/fig-econ-region-1.png" class="img-fluid figure-img" width="672">
@@ -1123,25 +1169,25 @@ Figure&nbsp;6: log-transformed total jail population rate by economic region
 </div>
 </div>
 </div>
-<p>In <a href="#fig-urbanicity" class="quarto-xref">Figure&nbsp;5</a>, we can see that the median values and ranges of <code>log_total_jail_pop_rate</code> differ between urbanicity levels. The urban log-rate range sits within the range of suburban’s, marking the two as individually as not distinctive from each other. However, the log-rates are noticeably higher for small/mid-sized counties and even more so for rural counties.</p>
-<p><a href="#fig-econ-region" class="quarto-xref">Figure&nbsp;6</a> was plotted by using <code>fct_reorder()</code> on <code>econ_region_grouped</code> using <code>log_total_jail_pop_rate</code>. There seems to be obvious differences in log-rates between economic regions, but having <code>econ_regions_grouped</code> as an interaction variable was avoided due to the small counts in several of the groups, with over half of the groups having less than 5 observations each, and over a third of them having less than 4 observations each, as seen in <a href="#tbl-econ-region-counts" class="quarto-xref">Table&nbsp;2</a>.</p>
+<p>In <a href="#fig-urbanicity" class="quarto-xref">Figure&nbsp;7</a>, we can see that the median values and ranges of <code>log_total_jail_pop_rate</code> differ between urbanicity levels. The urban log-rate range sits within the range of suburban’s, marking the two as individually as not distinctive from each other. However, the log-rates are noticeably higher for small/mid-sized counties and even more so for rural counties.</p>
+<p><a href="#fig-econ-region" class="quarto-xref">Figure&nbsp;8</a> was plotted by using <code>fct_reorder()</code> on <code>econ_region_grouped</code> using <code>log_total_jail_pop_rate</code>. There seems to be obvious differences in log-rates between economic regions, but having <code>econ_regions_grouped</code> as an interaction variable was avoided due to the small counts in several of the groups, with over half of the groups having less than 5 observations each, and over a third of them having less than 4 observations each, as seen in <a href="#tbl-econ-region-counts" class="quarto-xref">Table&nbsp;2</a>.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>afford_grouped_log <span class="sc">|&gt;</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(econ_region_grouped) <span class="sc">|&gt;</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>() <span class="sc">|&gt;</span></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(n)) <span class="sc">|&gt;</span></span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">|&gt;</span> <span class="co"># ungroups so that the econ_region_grouped variable shows up as a column</span></span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">gt</span>() <span class="sc">|&gt;</span></span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cols_label</span>(</span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">econ_region_grouped =</span> <span class="st">"Economic Region"</span>,</span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">n                   =</span> <span class="st">"N"</span></span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tab_style</span>(</span>
-<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">style =</span> <span class="fu">cell_text</span>(<span class="at">weight =</span> <span class="st">"bold"</span>),</span>
-<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">locations =</span> <span class="fu">cells_column_labels</span>()</span>
-<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>afford_grouped_log <span class="sc">|&gt;</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(econ_region_grouped) <span class="sc">|&gt;</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>() <span class="sc">|&gt;</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(n)) <span class="sc">|&gt;</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">|&gt;</span> <span class="co"># ungroups so that the econ_region_grouped variable shows up as a column</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">gt</span>() <span class="sc">|&gt;</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cols_label</span>(</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">econ_region_grouped =</span> <span class="st">"Economic Region"</span>,</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">n                   =</span> <span class="st">"N"</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tab_style</span>(</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">style =</span> <span class="fu">cell_text</span>(<span class="at">weight =</span> <span class="st">"bold"</span>),</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">locations =</span> <span class="fu">cells_column_labels</span>()</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div id="tbl-econ-region-counts" class="cell quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
@@ -1150,23 +1196,23 @@ Table&nbsp;2: Number of counties in each economic region
 </figcaption>
 <div aria-describedby="tbl-econ-region-counts-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
-<div id="yjkfuhrzqp" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#yjkfuhrzqp table {
+<div id="lzdswygqhv" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#lzdswygqhv table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#yjkfuhrzqp thead, #yjkfuhrzqp tbody, #yjkfuhrzqp tfoot, #yjkfuhrzqp tr, #yjkfuhrzqp td, #yjkfuhrzqp th {
+#lzdswygqhv thead, #lzdswygqhv tbody, #lzdswygqhv tfoot, #lzdswygqhv tr, #lzdswygqhv td, #lzdswygqhv th {
   border-style: none;
 }
 
-#yjkfuhrzqp p {
+#lzdswygqhv p {
   margin: 0;
   padding: 0;
 }
 
-#yjkfuhrzqp .gt_table {
+#lzdswygqhv .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -1192,12 +1238,12 @@ Table&nbsp;2: Number of counties in each economic region
   border-left-color: #D3D3D3;
 }
 
-#yjkfuhrzqp .gt_caption {
+#lzdswygqhv .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#yjkfuhrzqp .gt_title {
+#lzdswygqhv .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -1209,7 +1255,7 @@ Table&nbsp;2: Number of counties in each economic region
   border-bottom-width: 0;
 }
 
-#yjkfuhrzqp .gt_subtitle {
+#lzdswygqhv .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -1221,7 +1267,7 @@ Table&nbsp;2: Number of counties in each economic region
   border-top-width: 0;
 }
 
-#yjkfuhrzqp .gt_heading {
+#lzdswygqhv .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -1233,13 +1279,13 @@ Table&nbsp;2: Number of counties in each economic region
   border-right-color: #D3D3D3;
 }
 
-#yjkfuhrzqp .gt_bottom_border {
+#lzdswygqhv .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#yjkfuhrzqp .gt_col_headings {
+#lzdswygqhv .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1254,7 +1300,7 @@ Table&nbsp;2: Number of counties in each economic region
   border-right-color: #D3D3D3;
 }
 
-#yjkfuhrzqp .gt_col_heading {
+#lzdswygqhv .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1274,7 +1320,7 @@ Table&nbsp;2: Number of counties in each economic region
   overflow-x: hidden;
 }
 
-#yjkfuhrzqp .gt_column_spanner_outer {
+#lzdswygqhv .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1286,15 +1332,15 @@ Table&nbsp;2: Number of counties in each economic region
   padding-right: 4px;
 }
 
-#yjkfuhrzqp .gt_column_spanner_outer:first-child {
+#lzdswygqhv .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#yjkfuhrzqp .gt_column_spanner_outer:last-child {
+#lzdswygqhv .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#yjkfuhrzqp .gt_column_spanner {
+#lzdswygqhv .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -1306,11 +1352,11 @@ Table&nbsp;2: Number of counties in each economic region
   width: 100%;
 }
 
-#yjkfuhrzqp .gt_spanner_row {
+#lzdswygqhv .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#yjkfuhrzqp .gt_group_heading {
+#lzdswygqhv .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1336,7 +1382,7 @@ Table&nbsp;2: Number of counties in each economic region
   text-align: left;
 }
 
-#yjkfuhrzqp .gt_empty_group_heading {
+#lzdswygqhv .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1351,15 +1397,15 @@ Table&nbsp;2: Number of counties in each economic region
   vertical-align: middle;
 }
 
-#yjkfuhrzqp .gt_from_md > :first-child {
+#lzdswygqhv .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#yjkfuhrzqp .gt_from_md > :last-child {
+#lzdswygqhv .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#yjkfuhrzqp .gt_row {
+#lzdswygqhv .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1378,7 +1424,7 @@ Table&nbsp;2: Number of counties in each economic region
   overflow-x: hidden;
 }
 
-#yjkfuhrzqp .gt_stub {
+#lzdswygqhv .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1391,7 +1437,7 @@ Table&nbsp;2: Number of counties in each economic region
   padding-right: 5px;
 }
 
-#yjkfuhrzqp .gt_stub_row_group {
+#lzdswygqhv .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1405,15 +1451,15 @@ Table&nbsp;2: Number of counties in each economic region
   vertical-align: top;
 }
 
-#yjkfuhrzqp .gt_row_group_first td {
+#lzdswygqhv .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#yjkfuhrzqp .gt_row_group_first th {
+#lzdswygqhv .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#yjkfuhrzqp .gt_summary_row {
+#lzdswygqhv .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1423,16 +1469,16 @@ Table&nbsp;2: Number of counties in each economic region
   padding-right: 5px;
 }
 
-#yjkfuhrzqp .gt_first_summary_row {
+#lzdswygqhv .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#yjkfuhrzqp .gt_first_summary_row.thick {
+#lzdswygqhv .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#yjkfuhrzqp .gt_last_summary_row {
+#lzdswygqhv .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1442,7 +1488,7 @@ Table&nbsp;2: Number of counties in each economic region
   border-bottom-color: #D3D3D3;
 }
 
-#yjkfuhrzqp .gt_grand_summary_row {
+#lzdswygqhv .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1452,7 +1498,7 @@ Table&nbsp;2: Number of counties in each economic region
   padding-right: 5px;
 }
 
-#yjkfuhrzqp .gt_first_grand_summary_row {
+#lzdswygqhv .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1462,7 +1508,7 @@ Table&nbsp;2: Number of counties in each economic region
   border-top-color: #D3D3D3;
 }
 
-#yjkfuhrzqp .gt_last_grand_summary_row_top {
+#lzdswygqhv .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1472,11 +1518,11 @@ Table&nbsp;2: Number of counties in each economic region
   border-bottom-color: #D3D3D3;
 }
 
-#yjkfuhrzqp .gt_striped {
+#lzdswygqhv .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#yjkfuhrzqp .gt_table_body {
+#lzdswygqhv .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1485,7 +1531,7 @@ Table&nbsp;2: Number of counties in each economic region
   border-bottom-color: #D3D3D3;
 }
 
-#yjkfuhrzqp .gt_footnotes {
+#lzdswygqhv .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1499,7 +1545,7 @@ Table&nbsp;2: Number of counties in each economic region
   border-right-color: #D3D3D3;
 }
 
-#yjkfuhrzqp .gt_footnote {
+#lzdswygqhv .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1508,7 +1554,7 @@ Table&nbsp;2: Number of counties in each economic region
   padding-right: 5px;
 }
 
-#yjkfuhrzqp .gt_sourcenotes {
+#lzdswygqhv .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1522,7 +1568,7 @@ Table&nbsp;2: Number of counties in each economic region
   border-right-color: #D3D3D3;
 }
 
-#yjkfuhrzqp .gt_sourcenote {
+#lzdswygqhv .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1530,72 +1576,72 @@ Table&nbsp;2: Number of counties in each economic region
   padding-right: 5px;
 }
 
-#yjkfuhrzqp .gt_left {
+#lzdswygqhv .gt_left {
   text-align: left;
 }
 
-#yjkfuhrzqp .gt_center {
+#lzdswygqhv .gt_center {
   text-align: center;
 }
 
-#yjkfuhrzqp .gt_right {
+#lzdswygqhv .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#yjkfuhrzqp .gt_font_normal {
+#lzdswygqhv .gt_font_normal {
   font-weight: normal;
 }
 
-#yjkfuhrzqp .gt_font_bold {
+#lzdswygqhv .gt_font_bold {
   font-weight: bold;
 }
 
-#yjkfuhrzqp .gt_font_italic {
+#lzdswygqhv .gt_font_italic {
   font-style: italic;
 }
 
-#yjkfuhrzqp .gt_super {
+#lzdswygqhv .gt_super {
   font-size: 65%;
 }
 
-#yjkfuhrzqp .gt_footnote_marks {
+#lzdswygqhv .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#yjkfuhrzqp .gt_asterisk {
+#lzdswygqhv .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#yjkfuhrzqp .gt_indent_1 {
+#lzdswygqhv .gt_indent_1 {
   text-indent: 5px;
 }
 
-#yjkfuhrzqp .gt_indent_2 {
+#lzdswygqhv .gt_indent_2 {
   text-indent: 10px;
 }
 
-#yjkfuhrzqp .gt_indent_3 {
+#lzdswygqhv .gt_indent_3 {
   text-indent: 15px;
 }
 
-#yjkfuhrzqp .gt_indent_4 {
+#lzdswygqhv .gt_indent_4 {
   text-indent: 20px;
 }
 
-#yjkfuhrzqp .gt_indent_5 {
+#lzdswygqhv .gt_indent_5 {
   text-indent: 25px;
 }
 
-#yjkfuhrzqp .katex-display {
+#lzdswygqhv .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#yjkfuhrzqp div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#lzdswygqhv div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -1609,35 +1655,35 @@ Table&nbsp;2: Number of counties in each economic region
 </thead>
 <tbody class="gt_table_body">
 <tr class="odd">
-<td class="gt_row gt_left" headers="econ_region_grouped">North State</td>
-<td class="gt_row gt_right" headers="n">10</td>
-</tr>
-<tr class="even">
 <td class="gt_row gt_left" headers="econ_region_grouped">Bay Area</td>
 <td class="gt_row gt_right" headers="n">9</td>
 </tr>
-<tr class="odd">
-<td class="gt_row gt_left" headers="econ_region_grouped">Capital</td>
+<tr class="even">
+<td class="gt_row gt_left" headers="econ_region_grouped">North State</td>
 <td class="gt_row gt_right" headers="n">8</td>
 </tr>
-<tr class="even">
-<td class="gt_row gt_left" headers="econ_region_grouped">Sierra</td>
+<tr class="odd">
+<td class="gt_row gt_left" headers="econ_region_grouped">Capital</td>
 <td class="gt_row gt_right" headers="n">7</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td class="gt_row gt_left" headers="econ_region_grouped">Central Coast</td>
 <td class="gt_row gt_right" headers="n">6</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="econ_region_grouped">Sierra</td>
+<td class="gt_row gt_right" headers="n">5</td>
 </tr>
 <tr class="even">
 <td class="gt_row gt_left" headers="econ_region_grouped">Central San Joaquin</td>
 <td class="gt_row gt_right" headers="n">4</td>
 </tr>
 <tr class="odd">
-<td class="gt_row gt_left" headers="econ_region_grouped">Redwood</td>
-<td class="gt_row gt_right" headers="n">4</td>
+<td class="gt_row gt_left" headers="econ_region_grouped">Northern San Joaquin</td>
+<td class="gt_row gt_right" headers="n">3</td>
 </tr>
 <tr class="even">
-<td class="gt_row gt_left" headers="econ_region_grouped">Northern San Joaquin</td>
+<td class="gt_row gt_left" headers="econ_region_grouped">Redwood</td>
 <td class="gt_row gt_right" headers="n">3</td>
 </tr>
 <tr class="odd">
@@ -1667,19 +1713,19 @@ Table&nbsp;2: Number of counties in each economic region
 <div class="cell" data-tbl-cap-location="top">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>project_fit <span class="ot">&lt;-</span> <span class="fu">linear_reg</span>() <span class="sc">|&gt;</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">set_engine</span>(<span class="st">"lm"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">fit</span>(</span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>      log_total_jail_pop_rate <span class="sc">~</span> available_unit_rate <span class="sc">*</span> urbanicity <span class="sc">+</span> econ_region_grouped,</span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>      <span class="at">data =</span> afford_grouped_log</span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>      )</span>
-<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>project_fit <span class="sc">|&gt;</span> </span>
-<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tbl_regression</span>(</span>
-<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">intercept =</span> <span class="cn">TRUE</span>, <span class="co"># includes intercept</span></span>
-<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">estimate_fun =</span> <span class="fu">label_style_sigfig</span>(<span class="at">digits =</span> <span class="dv">4</span>), <span class="co"># rounds the coefficient digits to 4 decimals</span></span>
-<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">conf.int =</span> <span class="cn">FALSE</span> <span class="co"># removes confidence interval. It will be shown in bootstrapping.</span></span>
-<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>project_fit <span class="ot">&lt;-</span> <span class="fu">linear_reg</span>() <span class="sc">|&gt;</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">set_engine</span>(<span class="st">"lm"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">fit</span>(</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>      log_total_jail_pop_rate <span class="sc">~</span> available_unit_rate <span class="sc">*</span> urbanicity <span class="sc">+</span> econ_region_grouped,</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>      <span class="at">data =</span> afford_grouped_log</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>      )</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>project_fit <span class="sc">|&gt;</span> </span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tbl_regression</span>(</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">intercept =</span> <span class="cn">TRUE</span>, <span class="co"># includes intercept</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">estimate_fun =</span> <span class="fu">label_style_sigfig</span>(<span class="at">digits =</span> <span class="dv">4</span>), <span class="co"># rounds the coefficient digits to 4 decimals</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">conf.int =</span> <span class="cn">FALSE</span> <span class="co"># removes confidence interval. It will be shown in bootstrapping.</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>    )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div id="tbl-linear-model" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-tbl-cap-location="top">
 <figure class="quarto-float quarto-float-tbl figure">
@@ -1688,23 +1734,23 @@ Table&nbsp;3: Model coefficient estimates
 </figcaption>
 <div aria-describedby="tbl-linear-model-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
-<div id="dqrcksnpix" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#dqrcksnpix table {
+<div id="fweepdvyro" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#fweepdvyro table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#dqrcksnpix thead, #dqrcksnpix tbody, #dqrcksnpix tfoot, #dqrcksnpix tr, #dqrcksnpix td, #dqrcksnpix th {
+#fweepdvyro thead, #fweepdvyro tbody, #fweepdvyro tfoot, #fweepdvyro tr, #fweepdvyro td, #fweepdvyro th {
   border-style: none;
 }
 
-#dqrcksnpix p {
+#fweepdvyro p {
   margin: 0;
   padding: 0;
 }
 
-#dqrcksnpix .gt_table {
+#fweepdvyro .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -1730,12 +1776,12 @@ Table&nbsp;3: Model coefficient estimates
   border-left-color: #D3D3D3;
 }
 
-#dqrcksnpix .gt_caption {
+#fweepdvyro .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#dqrcksnpix .gt_title {
+#fweepdvyro .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -1747,7 +1793,7 @@ Table&nbsp;3: Model coefficient estimates
   border-bottom-width: 0;
 }
 
-#dqrcksnpix .gt_subtitle {
+#fweepdvyro .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -1759,7 +1805,7 @@ Table&nbsp;3: Model coefficient estimates
   border-top-width: 0;
 }
 
-#dqrcksnpix .gt_heading {
+#fweepdvyro .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -1771,13 +1817,13 @@ Table&nbsp;3: Model coefficient estimates
   border-right-color: #D3D3D3;
 }
 
-#dqrcksnpix .gt_bottom_border {
+#fweepdvyro .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#dqrcksnpix .gt_col_headings {
+#fweepdvyro .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1792,7 +1838,7 @@ Table&nbsp;3: Model coefficient estimates
   border-right-color: #D3D3D3;
 }
 
-#dqrcksnpix .gt_col_heading {
+#fweepdvyro .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1812,7 +1858,7 @@ Table&nbsp;3: Model coefficient estimates
   overflow-x: hidden;
 }
 
-#dqrcksnpix .gt_column_spanner_outer {
+#fweepdvyro .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1824,15 +1870,15 @@ Table&nbsp;3: Model coefficient estimates
   padding-right: 4px;
 }
 
-#dqrcksnpix .gt_column_spanner_outer:first-child {
+#fweepdvyro .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#dqrcksnpix .gt_column_spanner_outer:last-child {
+#fweepdvyro .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#dqrcksnpix .gt_column_spanner {
+#fweepdvyro .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -1844,11 +1890,11 @@ Table&nbsp;3: Model coefficient estimates
   width: 100%;
 }
 
-#dqrcksnpix .gt_spanner_row {
+#fweepdvyro .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#dqrcksnpix .gt_group_heading {
+#fweepdvyro .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1874,7 +1920,7 @@ Table&nbsp;3: Model coefficient estimates
   text-align: left;
 }
 
-#dqrcksnpix .gt_empty_group_heading {
+#fweepdvyro .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1889,15 +1935,15 @@ Table&nbsp;3: Model coefficient estimates
   vertical-align: middle;
 }
 
-#dqrcksnpix .gt_from_md > :first-child {
+#fweepdvyro .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#dqrcksnpix .gt_from_md > :last-child {
+#fweepdvyro .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#dqrcksnpix .gt_row {
+#fweepdvyro .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1916,7 +1962,7 @@ Table&nbsp;3: Model coefficient estimates
   overflow-x: hidden;
 }
 
-#dqrcksnpix .gt_stub {
+#fweepdvyro .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1929,7 +1975,7 @@ Table&nbsp;3: Model coefficient estimates
   padding-right: 5px;
 }
 
-#dqrcksnpix .gt_stub_row_group {
+#fweepdvyro .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1943,15 +1989,15 @@ Table&nbsp;3: Model coefficient estimates
   vertical-align: top;
 }
 
-#dqrcksnpix .gt_row_group_first td {
+#fweepdvyro .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#dqrcksnpix .gt_row_group_first th {
+#fweepdvyro .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#dqrcksnpix .gt_summary_row {
+#fweepdvyro .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1961,16 +2007,16 @@ Table&nbsp;3: Model coefficient estimates
   padding-right: 5px;
 }
 
-#dqrcksnpix .gt_first_summary_row {
+#fweepdvyro .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#dqrcksnpix .gt_first_summary_row.thick {
+#fweepdvyro .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#dqrcksnpix .gt_last_summary_row {
+#fweepdvyro .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1980,7 +2026,7 @@ Table&nbsp;3: Model coefficient estimates
   border-bottom-color: #D3D3D3;
 }
 
-#dqrcksnpix .gt_grand_summary_row {
+#fweepdvyro .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1990,7 +2036,7 @@ Table&nbsp;3: Model coefficient estimates
   padding-right: 5px;
 }
 
-#dqrcksnpix .gt_first_grand_summary_row {
+#fweepdvyro .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2000,7 +2046,7 @@ Table&nbsp;3: Model coefficient estimates
   border-top-color: #D3D3D3;
 }
 
-#dqrcksnpix .gt_last_grand_summary_row_top {
+#fweepdvyro .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2010,11 +2056,11 @@ Table&nbsp;3: Model coefficient estimates
   border-bottom-color: #D3D3D3;
 }
 
-#dqrcksnpix .gt_striped {
+#fweepdvyro .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#dqrcksnpix .gt_table_body {
+#fweepdvyro .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -2023,7 +2069,7 @@ Table&nbsp;3: Model coefficient estimates
   border-bottom-color: #D3D3D3;
 }
 
-#dqrcksnpix .gt_footnotes {
+#fweepdvyro .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -2037,7 +2083,7 @@ Table&nbsp;3: Model coefficient estimates
   border-right-color: #D3D3D3;
 }
 
-#dqrcksnpix .gt_footnote {
+#fweepdvyro .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -2046,7 +2092,7 @@ Table&nbsp;3: Model coefficient estimates
   padding-right: 5px;
 }
 
-#dqrcksnpix .gt_sourcenotes {
+#fweepdvyro .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -2060,7 +2106,7 @@ Table&nbsp;3: Model coefficient estimates
   border-right-color: #D3D3D3;
 }
 
-#dqrcksnpix .gt_sourcenote {
+#fweepdvyro .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -2068,72 +2114,72 @@ Table&nbsp;3: Model coefficient estimates
   padding-right: 5px;
 }
 
-#dqrcksnpix .gt_left {
+#fweepdvyro .gt_left {
   text-align: left;
 }
 
-#dqrcksnpix .gt_center {
+#fweepdvyro .gt_center {
   text-align: center;
 }
 
-#dqrcksnpix .gt_right {
+#fweepdvyro .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#dqrcksnpix .gt_font_normal {
+#fweepdvyro .gt_font_normal {
   font-weight: normal;
 }
 
-#dqrcksnpix .gt_font_bold {
+#fweepdvyro .gt_font_bold {
   font-weight: bold;
 }
 
-#dqrcksnpix .gt_font_italic {
+#fweepdvyro .gt_font_italic {
   font-style: italic;
 }
 
-#dqrcksnpix .gt_super {
+#fweepdvyro .gt_super {
   font-size: 65%;
 }
 
-#dqrcksnpix .gt_footnote_marks {
+#fweepdvyro .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#dqrcksnpix .gt_asterisk {
+#fweepdvyro .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#dqrcksnpix .gt_indent_1 {
+#fweepdvyro .gt_indent_1 {
   text-indent: 5px;
 }
 
-#dqrcksnpix .gt_indent_2 {
+#fweepdvyro .gt_indent_2 {
   text-indent: 10px;
 }
 
-#dqrcksnpix .gt_indent_3 {
+#fweepdvyro .gt_indent_3 {
   text-indent: 15px;
 }
 
-#dqrcksnpix .gt_indent_4 {
+#fweepdvyro .gt_indent_4 {
   text-indent: 20px;
 }
 
-#dqrcksnpix .gt_indent_5 {
+#fweepdvyro .gt_indent_5 {
   text-indent: 25px;
 }
 
-#dqrcksnpix .katex-display {
+#fweepdvyro .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#dqrcksnpix div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#fweepdvyro div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -2287,19 +2333,19 @@ Table&nbsp;3: Model coefficient estimates
 <div class="cell fig-cap-location-top">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb11" data-cap-location="top"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>project_fit_aug <span class="ot">&lt;-</span> <span class="fu">augment</span>(project_fit<span class="sc">$</span>fit)</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(project_fit_aug, <span class="at">mapping =</span> <span class="fu">aes</span>(<span class="at">x =</span> .fitted, <span class="at">y =</span> .resid)) <span class="sc">+</span></span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">color =</span> <span class="st">"black"</span>, <span class="at">lty =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"Residuals"</span>) <span class="sc">+</span></span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb13" data-cap-location="top"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>project_fit_aug <span class="ot">&lt;-</span> <span class="fu">augment</span>(project_fit<span class="sc">$</span>fit)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(project_fit_aug, <span class="at">mapping =</span> <span class="fu">aes</span>(<span class="at">x =</span> .fitted, <span class="at">y =</span> .resid)) <span class="sc">+</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">color =</span> <span class="st">"black"</span>, <span class="at">lty =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"Residuals"</span>) <span class="sc">+</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
 <div id="fig-model-resid" class="quarto-float quarto-figure quarto-figure-center anchored" data-cap-location="top">
 <figure class="quarto-float quarto-float-fig figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-fig" id="fig-model-resid-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;7: Predicted log(Jail Pop Rate)
+Figure&nbsp;9: Predicted log-jail population rate
 </figcaption>
 <div aria-describedby="fig-model-resid-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="report_files/figure-html/fig-model-resid-1.png" class="img-fluid figure-img" width="672">
@@ -2311,9 +2357,9 @@ Figure&nbsp;7: Predicted log(Jail Pop Rate)
 <p><a href="#tbl-linear-model" class="quarto-xref">Table&nbsp;3</a> tables the coefficient estimates for the following model: <code>log_total_jail_pop_rate ~ available_unit_rate * urbanicity + econ_region_grouped</code>. The model achieved an <span class="math inline">\(R^2_{\text{adj}} =\)</span> 0.6919. The intercept for our baseline, a rural county in the Bay Area, is 5.722, or an average total jail population rate of 305.52 (<span class="math inline">\(e^{5.722} \approx 305.52\)</span>). Although the table provides, p-values, the next section clarifies which of these interpretations are statistically significant.</p>
 <ol type="1">
 <li><p>For every 1-unit increase in the number of available Section 8 housing units (per 100k people), there is a 0.02% increase (<span class="math inline">\((e^{0.0002} - 1) \times 100 \approx 0.02\)</span>) in the average total jail population rate.</p></li>
-<li><p>All else held constant, for small/mid counties, the average total jail population rate is 15.3% lower (<span class="math inline">\((e^{-0.1661} - 1) \times 100 \approx -15.30\)</span>) than rural counties. Additionally, for every 1-unit increase in the number of available Section 8 housing units (per 100k people) in small/mid counties, there is an average increase of 0.04% (<span class="math inline">\((e^{0.0002 +0.0002} - 1) \times 100 \approx 0.04\)</span>) in the average total jail population rate.</p></li>
+<li><p>All else held constant, for small/mid counties, the average total jail population rate is 15.3% lower (<span class="math inline">\((e^{-0.1661} - 1) \times 100 \approx -15.30\)</span>) than rural counties. Additionally, for every 1-unit increase in the number of available Section 8 housing units (per 100k people) in small/mid counties, there is an average increase of 0.04% (<span class="math inline">\((e^{0.0002 + 0.0002} - 1) \times 100 \approx 0.04\)</span>) in the average total jail population rate.</p></li>
 <li><p>All else held constant, for suburban counties, the average total jail population rate is 6.10% higher (<span class="math inline">\((e^{0.0592} - 1) \times 100 \approx 6.10\)</span>) than rural counties. Additionally, for every 1-unit increase in the number of available Section 8 housing units (per 100k people) in suburban counties, there is an average decrease of 0.27% (<span class="math inline">\((e^{0.0002-0.0029} - 1) \times 100 \approx -0.27\)</span>) in the average total jail population rate.</p></li>
-<li><p>All else held constant, for urban counties, the average total jail population rate is 27.75% lower (<span class="math inline">\((e^{0.0592} - 1) \times 100 \approx 6.10\)</span>) than rural counties. Additionally, for every 1-unit increase in the number of available Section 8 housing units (per 100k people) in urban counties, there is an average decrease of 0.01% (<span class="math inline">\((e^{0.0002-0.0003} - 1) \times 100 \approx -0.01\)</span>) in the average total jail population rate.</p></li>
+<li><p>All else held constant, for urban counties, the average total jail population rate is 27.75% lower (<span class="math inline">\((e^{-0.3251} - 1) \times 100 \approx -27.75\)</span>) than rural counties. Additionally, for every 1-unit increase in the number of available Section 8 housing units (per 100k people) in urban counties, there is an average decrease of 0.01% (<span class="math inline">\((e^{0.0002-0.0003} - 1) \times 100 \approx -0.01\)</span>) in the average total jail population rate.</p></li>
 <li><p>Counties in the Capital economic region have an average total jail population rate that is 49.77% higher (<span class="math inline">\((e^{0.4039} - 1) \times 100 \approx 49.77\)</span>) than the Bay Area.</p></li>
 <li><p>Counties in the Central Coast economic region have an average total jail population rate that is 2.28% higher (<span class="math inline">\((e^{0.0225} - 1) \times 100 \approx 2.28\)</span>) than the Bay Area.</p></li>
 <li><p>Counties in the Central San Joaquin economic region have an average total jail population rate that is 81.50% higher (<span class="math inline">\((e^{0.5961} - 1) \times 100 \approx 81.50\)</span>) than the Bay Area.</p></li>
@@ -2325,45 +2371,45 @@ Figure&nbsp;7: Predicted log(Jail Pop Rate)
 <li><p>The counties grouped from the economic regions with only one county in them have an average total jail population rate that is 18.26% higher (<span class="math inline">\((e^{0.1677} - 1) \times 100 \approx 18.26\)</span>) than the Bay Area.</p></li>
 <li><p>Counties in the Southern Border economic region have an average total jail population rate that is 22.97% higher (<span class="math inline">\((e^{0.2068} - 1) \times 100 \approx 22.97\)</span>) than the Bay Area.</p></li>
 </ol>
-<p><a href="#fig-model-resid" class="quarto-xref">Figure&nbsp;7</a> shows the residuals from the model. We can see that there is some fanning as the predicted values increase, implying non-constant variance.</p>
+<p><a href="#fig-model-resid" class="quarto-xref">Figure&nbsp;9</a> shows the residuals from the model. We can see that there is some fanning as the predicted values increase, implying non-constant variance.</p>
 <p>Due to the small sample size, I bootstrapped the model with <code>set.seed(385)</code> with 1000 repetitions. <a href="#tbl-bootstrap" class="quarto-xref">Table&nbsp;4</a> shows the derived 95% confidence intervals.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">385</span>)</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>analysis_boots <span class="ot">&lt;-</span> afford_grouped_log <span class="sc">|&gt;</span></span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">specify</span>(log_total_jail_pop_rate <span class="sc">~</span> available_unit_rate <span class="sc">*</span> urbanicity <span class="sc">+</span> econ_region_grouped) <span class="sc">|&gt;</span></span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">generate</span>(<span class="at">reps =</span> <span class="dv">1000</span>, <span class="at">type =</span> <span class="st">"bootstrap"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fit</span>()</span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>observed_fit <span class="ot">&lt;-</span> afford_grouped_log <span class="sc">|&gt;</span></span>
-<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">specify</span>(log_total_jail_pop_rate <span class="sc">~</span> available_unit_rate <span class="sc">*</span> urbanicity <span class="sc">+</span> econ_region_grouped) <span class="sc">|&gt;</span></span>
-<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fit</span>()</span>
-<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>boots_ci <span class="ot">&lt;-</span> <span class="fu">get_confidence_interval</span>(</span>
-<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>  analysis_boots,</span>
-<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">point_estimate =</span> observed_fit,</span>
-<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">level =</span> <span class="fl">0.95</span>,</span>
-<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">type =</span> <span class="st">"percentile"</span></span>
-<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>boots_ci <span class="sc">|&gt;</span> </span>
-<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(term <span class="sc">!=</span> <span class="st">"intercept"</span>) <span class="sc">|&gt;</span> <span class="co"># removes intercept row because it's interpretation is nonsensical</span></span>
-<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>( <span class="co"># calculates the percent change, rounded to the nearest 2 decimal places</span></span>
-<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">lower_ci =</span> <span class="fu">round</span>((<span class="fu">exp</span>(lower_ci) <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> <span class="dv">100</span>, <span class="dv">2</span>),</span>
-<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">upper_ci =</span> <span class="fu">round</span>((<span class="fu">exp</span>(upper_ci) <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> <span class="dv">100</span>, <span class="dv">2</span>)</span>
-<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">gt</span>() <span class="sc">|&gt;</span> </span>
-<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cols_label</span>(</span>
-<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">term     =</span> <span class="st">"Coefficient Variable Name"</span>,</span>
-<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">lower_ci =</span> <span class="st">"Low CI"</span>,</span>
-<span id="cb12-29"><a href="#cb12-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">upper_ci =</span> <span class="st">"High CI"</span></span>
-<span id="cb12-30"><a href="#cb12-30" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb12-31"><a href="#cb12-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tab_style</span>(</span>
-<span id="cb12-32"><a href="#cb12-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">style     =</span> <span class="fu">cell_text</span>(<span class="at">weight =</span> <span class="st">"bold"</span>), <span class="co"># bolds text</span></span>
-<span id="cb12-33"><a href="#cb12-33" aria-hidden="true" tabindex="-1"></a>    <span class="at">locations =</span> <span class="fu">cells_column_labels</span>() <span class="co"># makes sure that the bold font is applied only to the column labels</span></span>
-<span id="cb12-34"><a href="#cb12-34" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">385</span>)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>analysis_boots <span class="ot">&lt;-</span> afford_grouped_log <span class="sc">|&gt;</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">specify</span>(log_total_jail_pop_rate <span class="sc">~</span> available_unit_rate <span class="sc">*</span> urbanicity <span class="sc">+</span> econ_region_grouped) <span class="sc">|&gt;</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">generate</span>(<span class="at">reps =</span> <span class="dv">1000</span>, <span class="at">type =</span> <span class="st">"bootstrap"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fit</span>()</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>observed_fit <span class="ot">&lt;-</span> afford_grouped_log <span class="sc">|&gt;</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">specify</span>(log_total_jail_pop_rate <span class="sc">~</span> available_unit_rate <span class="sc">*</span> urbanicity <span class="sc">+</span> econ_region_grouped) <span class="sc">|&gt;</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fit</span>()</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>boots_ci <span class="ot">&lt;-</span> <span class="fu">get_confidence_interval</span>(</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>  analysis_boots,</span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">point_estimate =</span> observed_fit,</span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">level =</span> <span class="fl">0.95</span>,</span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">type =</span> <span class="st">"percentile"</span></span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a>boots_ci <span class="sc">|&gt;</span> </span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(term <span class="sc">!=</span> <span class="st">"intercept"</span>) <span class="sc">|&gt;</span> <span class="co"># removes intercept row because it's interpretation is nonsensical</span></span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>( <span class="co"># calculates the percent change, rounded to the nearest 2 decimal places</span></span>
+<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">lower_ci =</span> <span class="fu">round</span>((<span class="fu">exp</span>(lower_ci) <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> <span class="dv">100</span>, <span class="dv">2</span>),</span>
+<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">upper_ci =</span> <span class="fu">round</span>((<span class="fu">exp</span>(upper_ci) <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> <span class="dv">100</span>, <span class="dv">2</span>)</span>
+<span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb14-25"><a href="#cb14-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">gt</span>() <span class="sc">|&gt;</span> </span>
+<span id="cb14-26"><a href="#cb14-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cols_label</span>(</span>
+<span id="cb14-27"><a href="#cb14-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">term     =</span> <span class="st">"Coefficient Variable Name"</span>,</span>
+<span id="cb14-28"><a href="#cb14-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">lower_ci =</span> <span class="st">"Low CI"</span>,</span>
+<span id="cb14-29"><a href="#cb14-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">upper_ci =</span> <span class="st">"High CI"</span></span>
+<span id="cb14-30"><a href="#cb14-30" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb14-31"><a href="#cb14-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tab_style</span>(</span>
+<span id="cb14-32"><a href="#cb14-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">style     =</span> <span class="fu">cell_text</span>(<span class="at">weight =</span> <span class="st">"bold"</span>), <span class="co"># bolds text</span></span>
+<span id="cb14-33"><a href="#cb14-33" aria-hidden="true" tabindex="-1"></a>    <span class="at">locations =</span> <span class="fu">cells_column_labels</span>() <span class="co"># makes sure that the bold font is applied only to the column labels</span></span>
+<span id="cb14-34"><a href="#cb14-34" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div id="tbl-bootstrap" class="cell quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
@@ -2941,7 +2987,7 @@ Table&nbsp;4: Percent change bootstrapped 95% confidence intervals
 </section>
 <section id="recommendations" class="level1">
 <h1>Recommendations</h1>
-<p>Because of the heteroscadacity observed in <a href="#fig-model-resid" class="quarto-xref">Figure&nbsp;7</a>, I would suggest incorporating other possibly confounding variables, such as police department funding, median houshold income, or other socioeconomic indicators. Because the sample size from observing only counties in California is low, I would recommend one of two options: assessing this at the city level, or including all counties in the United States.</p>
+<p>Because of the heteroscadacity observed in <a href="#fig-model-resid" class="quarto-xref">Figure&nbsp;9</a>, I would suggest incorporating other possibly confounding variables, such as police department funding, median houshold income, or other socioeconomic indicators. Because the sample size from observing only counties in California is low, I would recommend one of two options: assessing this at the city level, or including all counties in the United States.</p>
 <p>For recommendations in modeling, I would use repeated measures ANOVA in the future, referencing widely distributed federal housing development grants to compare the jail population rates between cities who received funding and those who did not over time. Another option could be some form of time series analysis.</p>
 <p>I suspect that these additions/changes could better model the changes in average total jail population rates by incorporating the disparities in socioeconomic conditions of different regions. Performing time series analysis could also benefit interpretations by considering specific time periods where grants were distributed and implemented. Generally, socioeconomic conditions are at least decent indicators for criminal justice-related studies, so I’m confident that introducing such variables would improve the model.</p>
 </section>

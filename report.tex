@@ -1,0 +1,972 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+%
+\documentclass[
+  letterpaper,
+  DIV=11,
+  numbers=noendperiod]{scrartcl}
+
+\usepackage{amsmath,amssymb}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math}
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else  
+    % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+% Make \paragraph and \subparagraph free-standing
+\makeatletter
+\ifx\paragraph\undefined\else
+  \let\oldparagraph\paragraph
+  \renewcommand{\paragraph}{
+    \@ifstar
+      \xxxParagraphStar
+      \xxxParagraphNoStar
+  }
+  \newcommand{\xxxParagraphStar}[1]{\oldparagraph*{#1}\mbox{}}
+  \newcommand{\xxxParagraphNoStar}[1]{\oldparagraph{#1}\mbox{}}
+\fi
+\ifx\subparagraph\undefined\else
+  \let\oldsubparagraph\subparagraph
+  \renewcommand{\subparagraph}{
+    \@ifstar
+      \xxxSubParagraphStar
+      \xxxSubParagraphNoStar
+  }
+  \newcommand{\xxxSubParagraphStar}[1]{\oldsubparagraph*{#1}\mbox{}}
+  \newcommand{\xxxSubParagraphNoStar}[1]{\oldsubparagraph{#1}\mbox{}}
+\fi
+\makeatother
+
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{longtable}
+\usepackage{colortbl}
+\usepackage{array}
+\usepackage{anyfontsize}
+\usepackage{multirow}
+\KOMAoption{captions}{tableheading}
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\AtBeginDocument{%
+\ifdefined\contentsname
+  \renewcommand*\contentsname{Table of contents}
+\else
+  \newcommand\contentsname{Table of contents}
+\fi
+\ifdefined\listfigurename
+  \renewcommand*\listfigurename{List of Figures}
+\else
+  \newcommand\listfigurename{List of Figures}
+\fi
+\ifdefined\listtablename
+  \renewcommand*\listtablename{List of Tables}
+\else
+  \newcommand\listtablename{List of Tables}
+\fi
+\ifdefined\figurename
+  \renewcommand*\figurename{Figure}
+\else
+  \newcommand\figurename{Figure}
+\fi
+\ifdefined\tablename
+  \renewcommand*\tablename{Table}
+\else
+  \newcommand\tablename{Table}
+\fi
+}
+\@ifpackageloaded{float}{}{\usepackage{float}}
+\floatstyle{ruled}
+\@ifundefined{c@chapter}{\newfloat{codelisting}{h}{lop}}{\newfloat{codelisting}{h}{lop}[chapter]}
+\floatname{codelisting}{Listing}
+\newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
+\makeatother
+\makeatletter
+\makeatother
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\@ifpackageloaded{subcaption}{}{\usepackage{subcaption}}
+\makeatother
+
+\usepackage{bookmark}
+
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same} % disable monospaced font for URLs
+\hypersetup{
+  pdftitle={Report: Affordability and Incarceration in California},
+  pdfauthor={Elazar Vilensky Summerfeld},
+  colorlinks=true,
+  linkcolor={blue},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={Blue},
+  pdfcreator={LaTeX via pandoc}}
+
+
+\title{Report: Affordability and Incarceration in California}
+\author{Elazar Vilensky Summerfeld}
+\date{2026-12-14}
+
+\begin{document}
+\maketitle
+
+
+\section{Introduction}\label{intro}
+
+In theory, social welfare programs help mitigate crime and poverty.
+Assessing affordable housing's affect on incarcerated population levels
+could potentially indicate an economic insurance against the costs
+surrounding jailing, court fees, regular imprisonment costs, and damages
+from crime. I expect to find that areas with more affordable housing
+will have lower incarceration rates. In particular, I will be
+investigating the county-level relationship between the availability of
+project-based Section 8 housing and the per-capita (one-hundred
+thousand) average jail population rate.
+
+\section{Data Source}\label{source}
+
+I collected my data from the Vera Incarceration and Inequality Public
+Data dataset (Vera Institute of Justice {[}Vera{]}, 2025), the U.S.
+Department of Housing and Urban Development (HUD) Office of Policy
+Development and Research 2025 picture of subsidized households (Office
+of Policy Development and Research {[}HUD{]}, 2026), and the
+county\_complete dataset from the usdata R package (Çetinkaya-Rundel et
+al., 2024). Additionally, I created a Google Sheets document (\emph{Econ
+regions}), using the economic regions classified by California's Jobs
+First website (State of California, 2026).
+
+All of the datasets, other than \emph{Econ regions}, are publicly
+available for download. For reproducibility, I used \texttt{write.csv()}
+to store \emph{Econ regions} in my local repository's data file as
+\texttt{ca\_econ\_regions}. The other datasets are
+\texttt{incarceration}, \texttt{hud\_census\_2019}, and
+\texttt{county\_complete}, respectively.
+
+Vera sourced the \texttt{incarceration} data from Vera's existing
+Incarceration Trends project. HUD collected data from agencies and
+landlords, which they then summarized. Data on the number of units
+available and units occupied are from HUD's own administrative records.
+\texttt{county\_complete} is compiled from various federal agencies'
+data, including the US Census, the American Community Survey, and data
+distributed by the Bureau of Labor Statistics.
+
+In the \texttt{incarceration} dataset, each row represents a county in a
+given year, indicated by the \texttt{year} column, and includes all
+counties in the United States. The \texttt{hud\_census\_2019} dataset
+was downloaded with a filter on the year 2019 and the state California,
+so each row is exactly one county in California in 2019. Each row in
+\texttt{county\_complete} is a county in the United States, and
+non-county-identifying variables (not \texttt{fips}, \texttt{state},
+\texttt{name}) are identified by their year. \texttt{ca\_econ\_regions}
+was created so that each row was a county in California.
+
+\subsection{References}\label{ref}
+
+Çetinkaya-Rundel, M., Diez, D., Dorazio, L. (2024). usdata: Data on the
+States and Counties of the United States. R package version 0.3.1.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Links:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \url{https://openintrostat.github.io/usdata/}
+  \item
+    \url{https://github.com/OpenIntroStat/usdata}
+  \end{itemize}
+\end{itemize}
+
+Office of Policy Development and Research. (2026). Picture of subsidized
+households: 2025 {[}Data set{]}. U.S. Department of Housing and Urban
+Development.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Link:}
+  \url{https://www.huduser.gov/portal/datasets/assthsg.html}.
+\end{itemize}
+
+State of California. (2026, June 17). Regions. Jobs First.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Link:} \url{https://jobsfirst.ca.gov/regions/}
+\end{itemize}
+
+Vera Institute of Justice (2025). Incarceration and Inequality Public
+Data {[}Data set{]}.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Link:}
+  \url{https://github.com/vera-institute/incarceration-inequality-public}.
+\end{itemize}
+
+\section{Data Preparation}\label{prep}
+
+\texttt{incarceration} has 128507 observations and 164 variables, and
+\texttt{incarceration\_managed} has 58 observations and 3 variables.
+\texttt{hud\_census\_2019} has 53 observations and 70 variables, and
+\texttt{hud\_managed} has 52 observations and 4 variables.
+\texttt{county\_complete} has 3142 observations and 188 variables, and
+\texttt{county\_complete\_managed} has 58 observations and 2 variables.
+\texttt{ca\_econ\_regions} has 58 observations and 2 variables. The
+final dataset for analysis, \texttt{afford}, has 58 observations and 10
+variables.
+
+\texttt{incarceration} was filtered to the year 2019 with counties only
+from California with
+\texttt{filter(year\ ==\ 2019,\ state\_abbr\ ==\ "CA")}, and the
+variables \texttt{county\_name}, \texttt{total\_jail\_pop\_rate}, and
+\texttt{urbanicity} were selected. \texttt{urbanicity} was made into an
+ordered factor using \texttt{factor(ordered\ =\ TRUE)}.
+
+\texttt{hud\_census\_2019} had row 53 removed because it's county name
+was ``Missing, California''. From this, the variables \texttt{Name},
+\texttt{Subsidized\ units\ available}, and \texttt{\%\ Occupied} were
+selected and renamed using \texttt{rename()} to \texttt{county\_name},
+\texttt{units\_available}, and \texttt{pct\_occupied}, respectively.
+After, I used \texttt{mutate()} and \texttt{floor()} to create
+\texttt{total\_units} with \texttt{units\_available} and
+\texttt{pct\_occupied}, following this equation:
+
+Let \(T\) equal the total number of units, \(\lfloor \cdot \rfloor\) be
+the floor function that rounds down if the result is not an integer,
+\(P\) be the percent of units available (as a percent, not as a
+decimal), and \(A\) be the number of available units: \[
+T = \bigg{\lfloor} \frac{100}{P}A \bigg{\rfloor}
+\]
+
+\texttt{county\_complete} was filtered to only show counties in
+California. Variables \texttt{name} and \texttt{pop\_2019} were
+selected, and \texttt{name} was renamed to \texttt{county\_name}.
+
+\texttt{ca\_econ\_regions} was constructed to only have two variables:
+\texttt{county\_name} and \texttt{econ\_region}.
+
+With every dataset containing the variable \texttt{county\_name}, every
+managed dataset was joined with \texttt{incarceration\_managed} by using
+the \texttt{left\_join()} function. This joined dataset is called
+\texttt{afford}. Additionally, after observing \texttt{pop\_2019},
+\texttt{total\_units}, and \texttt{units\_available} in scatterplots
+(made with \texttt{ggplot()}, \texttt{geom\_point()}, and
+\texttt{geom\_text()} for labeling the points), I identified Los Angeles
+County as an outlier for all three.
+
+To account for this, \texttt{mutate()} was used to create
+\texttt{total\_unit\_rate} and \texttt{available\_unit\_rate} using
+these formulas:
+
+Let \(T\) be the number of total units in a county, \(A\) be the number
+of available units in a county, \(N\) be the population of the county,
+and \(R_T\) and \(R_A\) be the unit rates for \texttt{total\_units} and
+\texttt{units\_available}, respectively: \[
+R_T = (100,000) \frac{T}{N}; \text{ } R_A = (100,000) \frac{A}{N}
+\]
+
+The specific steps and code can be seen here, under \textbf{Read in
+Data}: \href{data_management.qmd}{Data Management}.
+
+Missing data were taken care of in the visualization and modeling
+processes automatically, and NAs were already coded as NAs, so no
+changes needed to be made for missing data. The counties with relevant
+NA values are: San Francisco County, Trinity County, Del Norte County,
+Nevada County, Tehama County, Alpine County, Sierra County, and Mono
+County, bringing \texttt{afford}'s number of observations down to 50.
+
+I noticed an error in the column \texttt{econ\_region}: San Francisco
+County and Tehema County were missing their regions, so I manually
+imputed them. This brings up the number of observations to 52, as those
+two counties were only missing \texttt{econ\_region}. Additionally, I
+noticed that there were three counties that were standalone regions in
+\texttt{econ\_region}: Kern County, Los Angeles County, and Orange
+County. During analysis, this resulted in some errors with missing slope
+coefficients. So, using \texttt{case\_when()}, I relabeled the regions
+for those counties to ``Single Counties''. Finally, after a
+log-transform that will be explained in \hyperref[results]{Results},
+there was a final data frame constructed for analysis,
+\texttt{afford\_grouped\_log}, which has 52 observations (6 of which are
+ommitted due to missing values) and 12 variables. This data frame also
+was filtered so that rows with \texttt{available\_unit\_rate} missing
+were removed.
+
+To summarize the final variables that will be used in this project, we
+have:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  \texttt{total\_jail\_pop\_rate} (Vera, 2025): continuous; the average
+  daily total county jail population per day, per 100k people.
+\item
+  \texttt{urbanicity} (Vera, 2025): nominal; counties classified as
+  rural, small/mid, suburban, or urban.
+\item
+  \texttt{available\_unit\_rate} (HUD, 2026; Çetinkaya-Rundel, 2024):
+  continuous; calculated from \texttt{units\_available} and
+  \texttt{pop\_2019}, the number of available Section 8 housing units
+  per 100k people.
+\item
+  \texttt{total\_unit\_rate} (HUD, 2026; Çetinkaya-Rundel, 2024):
+  continuous; calculated from \texttt{total\_units} and
+  \texttt{pop\_2019}, the total number of Section 8 housing units per
+  100k people.
+\item
+  \texttt{econ\_region\_grouped} (State of California, 2026): nominal;
+  originally \texttt{econ\_regions}, this mutated variable describes the
+  State of California's Jobs First economic region interpretation of
+  California's counties. Kern County, Los Angeles County, and Orange
+  County are grouped under ``Single Counties''.
+\end{enumerate}
+
+\section{Analysis Methods}\label{methods}
+
+Recalling that the research question is comparing available affordable
+housing to jail population rates, Figure~\ref{fig-initial-scatterplot}
+was used to first assess a possible linear relationship.
+
+\begin{figure}
+
+\caption{\label{fig-initial-scatterplot}Available units and total jail
+population rate}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{report_files/figure-pdf/fig-initial-scatterplot-1.pdf}}
+
+}
+
+\end{figure}%
+
+There is not an obvious linear relationship from this plot alone, but
+considering \texttt{urbanicity} in Figure~\ref{fig-colored-scatterplot}
+revealed possible linear relationships with an interaction term.
+
+\begin{figure}
+
+\caption{\label{fig-colored-scatterplot}Available units and total jail
+population rate, colored by urbanicity}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{report_files/figure-pdf/fig-colored-scatterplot-1.pdf}}
+
+}
+
+\end{figure}%
+
+Although the relationship isn't clear, there are separations in
+\texttt{total\_jail\_pop\_rate} by \texttt{urbanicity}. Rural and
+small/mid counties have higher rates than suburban and urban counties.
+Moreover, the slopes are different for each \texttt{urbanicity} group.
+
+These visualizations suggest a linear model may be appropriate,
+especially for a continuous dependent (outcome) variable. Due to the
+small sample size \((n = 52)\), I will be bootstrapping the final model
+to infer statistical significance and ranges of coefficient
+contributions to the estimated outcome.
+
+\section{Results}\label{results}
+
+\subsection{Variable Summaries}\label{variable-summaries}
+
+In Table~\ref{tbl-summary}, the reduced observations from 58 to 52
+reflect the missing data discussed in \hyperref[prep]{Data Preparation}.
+Continuous variables \texttt{log\_total\_jail\_pop\_rate}
+(``Log-Transformed Jail Population (Per 100k)''),
+\texttt{total\_jail\_pop\_rate} (``Total Jail Population (Per 100k)'')
+and \texttt{available\_unit\_rate} (``Available Section 8 Units (Per
+100k)'') show their mean value alongside their standard devations, and
+the categorical variables, \texttt{econ\_region\_grouped} (``California
+Economic Regions'') and \texttt{urbanicity} (``Urbanicity''), show the
+counts and the percent proportion of the dataset.
+
+\begin{table}
+
+\caption{\label{tbl-summary}Key variables summary}
+
+\centering{
+
+\fontsize{12.0pt}{14.0pt}\selectfont
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lc}
+\toprule
+\textbf{Characteristic} & \textbf{N = 52}\textsuperscript{\textit{1}} \\ 
+\midrule\addlinespace[2.5pt]
+Log-Transformed Jail Population (Per 100k) & 5.81, 5.84 (0.36) \\ 
+Total Jail Population (Per 100k) & 335, 367 (138) \\ 
+Total Section 8 Units (Per 100k) & 238, 275 (232) \\ 
+Available Section 8 Units (Per 100k) & 216, 263 (211) \\ 
+California Economic Regions &  \\ 
+    Bay Area & 9 (17\%) \\ 
+    Capital & 7 (13\%) \\ 
+    Central Coast & 6 (12\%) \\ 
+    Central San Joaquin & 4 (7.7\%) \\ 
+    Inland SoCal & 2 (3.8\%) \\ 
+    North State & 8 (15\%) \\ 
+    Northern San Joaquin & 3 (5.8\%) \\ 
+    Redwood & 3 (5.8\%) \\ 
+    Sierra & 5 (9.6\%) \\ 
+    Single Counties & 3 (5.8\%) \\ 
+    Southern Border & 2 (3.8\%) \\ 
+Urbanicity &  \\ 
+    rural & 15 (29\%) \\ 
+    small/mid & 21 (40\%) \\ 
+    suburban & 8 (15\%) \\ 
+    urban & 8 (15\%) \\ 
+\bottomrule
+\end{tabular*}
+\begin{minipage}{\linewidth}
+\vspace{.05em}
+\textsuperscript{\textit{1}}Median, Mean (SD); n (\%)\\
+\end{minipage}
+
+}
+
+\end{table}%
+
+\begin{figure}
+
+\caption{\label{fig-total-jail-pop-hist}Outcome variable histograms}
+
+\begin{minipage}{0.50\linewidth}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{report_files/figure-pdf/fig-total-jail-pop-hist-1.pdf}}
+
+}
+
+\subcaption{\label{fig-total-jail-pop-hist-1}Total jail population rate}
+
+\end{minipage}%
+%
+\begin{minipage}{0.50\linewidth}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{report_files/figure-pdf/fig-total-jail-pop-hist-2.pdf}}
+
+}
+
+\subcaption{\label{fig-total-jail-pop-hist-2}log-transformed jail
+population rate}
+
+\end{minipage}%
+
+\end{figure}%
+
+Figure~\ref{fig-total-jail-pop-hist} displays histograms of
+\texttt{total\_jail\_pop\_rate} (Figure~\ref{fig-total-jail-pop-hist-1})
+and \texttt{log(total\_jail\_pop\_rate)}
+(Figure~\ref{fig-total-jail-pop-hist-2}), where the blue line is the
+mean, and the red line is the median. Observations where
+\texttt{available\_unit\_rate} was missing were omitted. The former
+shows a right-skew, and the latter is more normally distributed.
+However, since both plots have higher means than medians, both display
+at least slight right-skew. For my analysis, I ended up using
+\texttt{log(total\_jail\_pop\_rate)} as the dependent variable.
+
+\begin{figure}
+
+\caption{\label{fig-other-histograms}Section 8 unit rates, total and
+available}
+
+\begin{minipage}{0.50\linewidth}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{report_files/figure-pdf/fig-other-histograms-1.pdf}}
+
+}
+
+\subcaption{\label{fig-other-histograms-1}Total Section 8 unit rate (per
+100k)}
+
+\end{minipage}%
+%
+\begin{minipage}{0.50\linewidth}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{report_files/figure-pdf/fig-other-histograms-2.pdf}}
+
+}
+
+\subcaption{\label{fig-other-histograms-2}Available Section 8 unit rate
+(per 100k)}
+
+\end{minipage}%
+
+\end{figure}%
+
+Figure~\ref{fig-other-histograms} displays histograms of
+\texttt{total\_unit\_rate} (Figure~\ref{fig-other-histograms-1}) and
+\texttt{available\_unit\_rate} (Figure~\ref{fig-other-histograms-2}),
+where the blue line is the mean, and the red line is the median.
+Observations where \texttt{available\_unit\_rate} was missing were
+omitted. Both show clear right-skew, as supported by their means being
+higher than their medians.
+
+Figure~\ref{fig-urbanicity-bar} displays the frequency of counties in
+each of the regions defined by \texttt{urbanicity}.
+Figure~\ref{fig-econ-region-bar} does the same for California's economic
+regions, defined by \texttt{econ\_region\_grouped}.
+
+\begin{figure}
+
+\caption{\label{fig-urbanicity-bar}County frequency by urbanicity}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{report_files/figure-pdf/fig-urbanicity-bar-1.pdf}}
+
+}
+
+\end{figure}%
+
+\begin{figure}
+
+\caption{\label{fig-econ-region-bar}County frequency by economic region}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{report_files/figure-pdf/fig-econ-region-bar-1.pdf}}
+
+}
+
+\end{figure}%
+
+\begin{figure}
+
+\caption{\label{fig-urbanicity}log-transformed jail population rate by
+urbanicity}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{report_files/figure-pdf/fig-urbanicity-1.pdf}}
+
+}
+
+\end{figure}%
+
+\begin{figure}
+
+\caption{\label{fig-econ-region}log-transformed jail population rate by
+economic region}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{report_files/figure-pdf/fig-econ-region-1.pdf}}
+
+}
+
+\end{figure}%
+
+In Figure~\ref{fig-urbanicity}, we can see that the median values and
+ranges of \texttt{log\_total\_jail\_pop\_rate} differ between urbanicity
+levels. The urban log-rate range sits within the range of suburban's,
+marking the two as individually as not distinctive from each other.
+However, the log-rates are noticeably higher for small/mid-sized
+counties and even more so for rural counties.
+
+Figure~\ref{fig-econ-region} was plotted by using
+\texttt{fct\_reorder()} on \texttt{econ\_region\_grouped} using
+\texttt{log\_total\_jail\_pop\_rate}. There seems to be obvious
+differences in log-rates between economic regions, but having
+\texttt{econ\_regions\_grouped} as an interaction variable was avoided
+due to the small counts in several of the groups, with over half of the
+groups having less than 5 observations each, and over a third of them
+having less than 4 observations each, as seen in
+Table~\ref{tbl-econ-region-counts}.
+
+\begin{table}
+
+\caption{\label{tbl-econ-region-counts}Number of counties in each
+economic region}
+
+\centering{
+
+\fontsize{12.0pt}{14.0pt}\selectfont
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lr}
+\toprule
+{\bfseries Economic Region} & {\bfseries N} \\ 
+\midrule\addlinespace[2.5pt]
+Bay Area & 9 \\ 
+North State & 8 \\ 
+Capital & 7 \\ 
+Central Coast & 6 \\ 
+Sierra & 5 \\ 
+Central San Joaquin & 4 \\ 
+Northern San Joaquin & 3 \\ 
+Redwood & 3 \\ 
+Single Counties & 3 \\ 
+Inland SoCal & 2 \\ 
+Southern Border & 2 \\ 
+\bottomrule
+\end{tabular*}
+
+}
+
+\end{table}%
+
+\subsection{Modeling}\label{modeling}
+
+\begin{table}
+
+\caption{\label{tbl-linear-model}Model coefficient estimates}
+
+\centering{
+
+\fontsize{12.0pt}{14.0pt}\selectfont
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcc}
+\toprule
+\textbf{Characteristic} & \textbf{Beta} & \textbf{p-value} \\ 
+\midrule\addlinespace[2.5pt]
+(Intercept) & 5.722 & <0.001 \\ 
+available\_unit\_rate & 0.0002 & 0.3 \\ 
+urbanicity &  &  \\ 
+    rural & — &  \\ 
+    small/mid & -0.1661 & 0.4 \\ 
+    suburban & 0.0592 & 0.8 \\ 
+    urban & -0.3251 & 0.2 \\ 
+econ\_region\_grouped &  &  \\ 
+    Bay Area & — &  \\ 
+    Capital & 0.4039 & <0.001 \\ 
+    Central Coast & 0.0225 & 0.9 \\ 
+    Central San Joaquin & 0.5961 & <0.001 \\ 
+    Inland SoCal & 0.3237 & 0.076 \\ 
+    North State & 0.3313 & 0.034 \\ 
+    Northern San Joaquin & 0.1280 & 0.4 \\ 
+    Redwood & 0.4702 & 0.021 \\ 
+    Sierra & 0.2597 & 0.2 \\ 
+    Single Counties & 0.1677 & 0.3 \\ 
+    Southern Border & 0.2068 & 0.2 \\ 
+available\_unit\_rate * urbanicity &  &  \\ 
+    available\_unit\_rate * small/mid & 0.0002 & 0.6 \\ 
+    available\_unit\_rate * suburban & -0.0029 & 0.015 \\ 
+    available\_unit\_rate * urban & -0.0003 & 0.4 \\ 
+\bottomrule
+\end{tabular*}
+
+}
+
+\end{table}%
+
+\begin{figure}
+
+\caption{\label{fig-model-resid}Predicted log-jail population rate}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{report_files/figure-pdf/fig-model-resid-1.pdf}}
+
+}
+
+\end{figure}%
+
+Table~\ref{tbl-linear-model} tables the coefficient estimates for the
+following model:
+\texttt{log\_total\_jail\_pop\_rate\ \textasciitilde{}\ available\_unit\_rate\ *\ urbanicity\ +\ econ\_region\_grouped}.
+The model achieved an \(R^2_{\text{adj}} =\) 0.6919. The intercept for
+our baseline, a rural county in the Bay Area, is 5.722, or an average
+total jail population rate of 305.52 (\(e^{5.722} \approx 305.52\)).
+Although the table provides, p-values, the next section clarifies which
+of these interpretations are statistically significant.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  For every 1-unit increase in the number of available Section 8 housing
+  units (per 100k people), there is a 0.02\% increase
+  (\((e^{0.0002} - 1) \times 100 \approx 0.02\)) in the average total
+  jail population rate.
+\item
+  All else held constant, for small/mid counties, the average total jail
+  population rate is 15.3\% lower
+  (\((e^{-0.1661} - 1) \times 100 \approx -15.30\)) than rural counties.
+  Additionally, for every 1-unit increase in the number of available
+  Section 8 housing units (per 100k people) in small/mid counties, there
+  is an average increase of 0.04\%
+  (\((e^{0.0002 + 0.0002} - 1) \times 100 \approx 0.04\)) in the average
+  total jail population rate.
+\item
+  All else held constant, for suburban counties, the average total jail
+  population rate is 6.10\% higher
+  (\((e^{0.0592} - 1) \times 100 \approx 6.10\)) than rural counties.
+  Additionally, for every 1-unit increase in the number of available
+  Section 8 housing units (per 100k people) in suburban counties, there
+  is an average decrease of 0.27\%
+  (\((e^{0.0002-0.0029} - 1) \times 100 \approx -0.27\)) in the average
+  total jail population rate.
+\item
+  All else held constant, for urban counties, the average total jail
+  population rate is 27.75\% lower
+  (\((e^{-0.3251} - 1) \times 100 \approx -27.75\)) than rural counties.
+  Additionally, for every 1-unit increase in the number of available
+  Section 8 housing units (per 100k people) in urban counties, there is
+  an average decrease of 0.01\%
+  (\((e^{0.0002-0.0003} - 1) \times 100 \approx -0.01\)) in the average
+  total jail population rate.
+\item
+  Counties in the Capital economic region have an average total jail
+  population rate that is 49.77\% higher
+  (\((e^{0.4039} - 1) \times 100 \approx 49.77\)) than the Bay Area.
+\item
+  Counties in the Central Coast economic region have an average total
+  jail population rate that is 2.28\% higher
+  (\((e^{0.0225} - 1) \times 100 \approx 2.28\)) than the Bay Area.
+\item
+  Counties in the Central San Joaquin economic region have an average
+  total jail population rate that is 81.50\% higher
+  (\((e^{0.5961} - 1) \times 100 \approx 81.50\)) than the Bay Area.
+\item
+  Counties in the Inland SoCal economic region have an average total
+  jail population rate that is 38.22\% higher
+  (\((e^{0.3237} - 1) \times 100 \approx 38.22\)) than the Bay Area.
+\item
+  Counties in the North State economic region have an average total jail
+  population rate that is 39.28\% higher
+  (\((e^{0.3313} - 1) \times 100 \approx 39.28\)) than the Bay Area.
+\item
+  Counties in the Northern San Joaquin economic region have an average
+  total jail population rate that is 13.66\% higher
+  (\((e^{0.1280} - 1) \times 100 \approx 13.66\)) than the Bay Area.
+\item
+  Counties in the Redwood economic region have an average total jail
+  population rate that is 60.03\% higher
+  (\((e^{0.4702} - 1) \times 100 \approx 60.03\)) than the Bay Area.
+\item
+  Counties in the Sierra economic region have an average total jail
+  population rate that is 29.65\% higher
+  (\((e^{0.2597} - 1) \times 100 \approx 29.65\)) than the Bay Area.
+\item
+  The counties grouped from the economic regions with only one county in
+  them have an average total jail population rate that is 18.26\% higher
+  (\((e^{0.1677} - 1) \times 100 \approx 18.26\)) than the Bay Area.
+\item
+  Counties in the Southern Border economic region have an average total
+  jail population rate that is 22.97\% higher
+  (\((e^{0.2068} - 1) \times 100 \approx 22.97\)) than the Bay Area.
+\end{enumerate}
+
+Figure~\ref{fig-model-resid} shows the residuals from the model. We can
+see that there is some fanning as the predicted values increase,
+implying non-constant variance.
+
+Due to the small sample size, I bootstrapped the model with
+\texttt{set.seed(385)} with 1000 repetitions. Table~\ref{tbl-bootstrap}
+shows the derived 95\% confidence intervals.
+
+\begin{table}
+
+\caption{\label{tbl-bootstrap}Percent change bootstrapped 95\%
+confidence intervals}
+
+\centering{
+
+\fontsize{12.0pt}{14.0pt}\selectfont
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr}
+\toprule
+{\bfseries Coefficient Variable Name} & {\bfseries Low CI} & {\bfseries High CI} \\ 
+\midrule\addlinespace[2.5pt]
+available\_unit\_rate & -0.13 & 0.07 \\ 
+available\_unit\_rate:urbanicitysmall/mid & -0.13 & 0.22 \\ 
+available\_unit\_rate:urbanicitysuburban & -0.54 & 0.04 \\ 
+available\_unit\_rate:urbanicityurban & -0.19 & 0.31 \\ 
+econ\_region\_groupedCapital & 19.18 & 86.91 \\ 
+econ\_region\_groupedCentral Coast & -18.59 & 33.04 \\ 
+econ\_region\_groupedCentral San Joaquin & 49.51 & 123.64 \\ 
+econ\_region\_groupedInland SoCal & -15.39 & 114.48 \\ 
+econ\_region\_groupedNorth State & 4.56 & 69.63 \\ 
+econ\_region\_groupedNorthern San Joaquin & -8.01 & 42.54 \\ 
+econ\_region\_groupedRedwood & 12.86 & 131.38 \\ 
+econ\_region\_groupedSierra & -18.20 & 82.95 \\ 
+econ\_region\_groupedSingle Counties & -7.42 & 47.48 \\ 
+econ\_region\_groupedSouthern Border & 1.68 & 47.95 \\ 
+urbanicitysmall/mid & -55.80 & 27.04 \\ 
+urbanicitysuburban & -55.96 & 98.70 \\ 
+urbanicityurban & -73.19 & 32.94 \\ 
+\bottomrule
+\end{tabular*}
+
+}
+
+\end{table}%
+
+\section{Conclusion}\label{conclusion}
+
+The only variable without 0 in its confidence interval (as seen in
+Table~\ref{tbl-bootstrap}) was \texttt{econ\_region\_grouped}, and only
+for the regions Capital, North State, Redwood, and Southern Border when
+compared against the Bay Area region. This implies there is not enough
+evidence to suggest that the available Section 8 housing unit rate has a
+statistically significant effect on the average total jail population
+rate, controlling for urbanicity. Similarly, there is not enough
+evidence to suggest that the urbanicity of a county has a statistically
+significant effect on on the average total jail population rate.
+
+Because their intervals do not include zero, we can claim the following
+with 95\% confidence when comparing against a county in the Bay Area,
+and all else is held constant:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  For counties in the Capital region, the average total jail population
+  rate is between 19.18\% to 86.91\% higher.
+\item
+  For counties in the North State region, the average total jail
+  population rate is between 4.56\% to 69.63\% higher.
+\item
+  For counties in the Redwood region, the average total jail population
+  rate is between 12.86\% to 131.38\% higher.
+\item
+  For counties in the Southern Border region, the average total jail
+  population rate is between 1.68\% to 47.95\% higher.
+\end{enumerate}
+
+Contradictory to the research question, the availability of affordable
+housing is not significantly associated with total jail population
+rates. However, with the model I \emph{did} make, rural and small/mid
+counties showed a positive association between the available Section 8
+housing unit rate and total jail population rate, whereas suburban and
+urban counties showed negative associations, consistent with the slopes
+seen in Figure~\ref{fig-colored-scatterplot}.
+
+\section{Recommendations}\label{recommendations}
+
+Because of the heteroscadacity observed in Figure~\ref{fig-model-resid},
+I would suggest incorporating other possibly confounding variables, such
+as police department funding, median houshold income, or other
+socioeconomic indicators. Because the sample size from observing only
+counties in California is low, I would recommend one of two options:
+assessing this at the city level, or including all counties in the
+United States.
+
+For recommendations in modeling, I would use repeated measures ANOVA in
+the future, referencing widely distributed federal housing development
+grants to compare the jail population rates between cities who received
+funding and those who did not over time. Another option could be some
+form of time series analysis.
+
+I suspect that these additions/changes could better model the changes in
+average total jail population rates by incorporating the disparities in
+socioeconomic conditions of different regions. Performing time series
+analysis could also benefit interpretations by considering specific time
+periods where grants were distributed and implemented. Generally,
+socioeconomic conditions are at least decent indicators for criminal
+justice-related studies, so I'm confident that introducing such
+variables would improve the model.
+
+\section{Limitations}\label{limitations}
+
+There were several limitations regarding population and occupation
+measurement. Values provided by \texttt{pct\_occupied} (HUD, 2026) are
+whole numbers, and thus likely rounded, meaning some information has
+been lost. The same holds true for my calculation of
+\texttt{total\_units}, which used a floor function, losing some
+information.
+
+The calculations for the unit rates, both total and available, are valid
+because they are standard per-capita calculations. However, there will
+be different results if the results were calculated as being per 100k
+units versus per 100k people in the county.
+
+The small sample size may reduce the reliability of this project, as
+there is skew in the predictors, namely \texttt{total\_unit\_rate} and
+\texttt{available\_unit\_rate}. Additionally, since both
+\texttt{available\_unit\_rate} and \texttt{log\_total\_jail\_pop\_rate}
+are calculated with the county's population, there may be colinearity
+between the two, despite there being no significant association in this
+project. Similarly, \texttt{urbanicity} and
+\texttt{econ\_region\_grouped} are both geographic variables, the former
+being determined by population density.
+
+\section{Ethics and Privacy}\label{ethics-and-privacy}
+
+My datasets of choice did not include any personal information of
+individuals, as their variables were aggregate values from the counties.
+All of the datasets are publicly available for download, so no scraping
+was needed to acquire the information.
+
+As for possible biases, the standards for enrollment in welfare programs
+could be different over the years present in the dataset, indicating
+historical bias. Census data also suffers from systemic issues such as
+gerrymandering to count prison populations in the county population
+rather than prisoners' hometowns, missing or ignoring immigrant
+communities, and historical undercounting of minorities and overcounting
+of white communities.
+
+\section{AI Disclosure}\label{ai-disclosure}
+
+As per my initial disclosure, I have not used LLMs in the creation of
+this project. I have used AI in the past to debug code, but I felt that
+it would be best to work by hand (and use R and Quarto forums and the
+help tab in R) to get a better grasp of what I was trying to accomplish.
+
+
+
+
+\end{document}

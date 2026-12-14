@@ -550,7 +550,7 @@ Contradictory to the research question, the availability of affordable housing i
 
 # Recommendations
 
-Because of the heteroscadacity observed in @fig-model-resid, I would suggest incorporating other possibly confounding variables, such as police department funding, median houshold income, or other socioeconomic indicators. Because the sample size from observing only counties in California is low, I would recommend one of two options: assessing this at the city level, or including all counties in the United States.
+Because of the heteroscadacity observed in @fig-model-resid, I would suggest incorporating other possibly confounding variables, such as police department funding, median household income, or other socioeconomic indicators. Because the sample size from observing only counties in California is low, I would recommend one of two options: assessing this at the city level, or including all counties in the United States.
 
 For recommendations in modeling, I would use repeated measures ANOVA in the future, referencing widely distributed federal housing development grants to compare the jail population rates between cities who received funding and those who did not over time. Another option could be some form of time series analysis.
 

@@ -88,7 +88,7 @@ afford_grouped_log <- afford |>
 # Introduction {#intro}
 
 In theory, social welfare programs help mitigate crime and poverty. 
-Assessing affordable housing's affect on incarcerated population levels 
+Assessing affordable housing's effect on incarcerated population levels 
 could potentially indicate an economic insurance against the costs surrounding 
 jailing, court fees, regular imprisonment costs, and damages from crime. 
 I expect to find that areas with more affordable housing will have lower 
